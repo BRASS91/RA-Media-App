@@ -7,8 +7,8 @@
    window : a window of its own (computers; on a phone this is the same as a tab)
    app    : the Claude app (claude:// on a computer, an Android intent on a phone), or the Drive,
             Docs, Sheets or Slides app on Android. If the app isn't installed, the link opens in a tab.
-   default: (Windows) the computer's default browser, via the ra-open: link type that
-            tools/ra-default-browser-setup.cmd registers once per computer
+   copy   : (computers) copies the link so it can be pasted into another browser (for example
+            Zen). Browsers can't hand a link to a different browser without a helper installed.
    ask    : an "Open with" list every time, with the choices above plus "Another app…" (the phone's
             or computer's share menu), and a box to remember the choice for that kind of link. */
 (function () {
@@ -18,8 +18,7 @@
   var ANDROID = /Android/i.test(UA);
   var IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(UA));
   var MOBILE = ANDROID || IOS;
-  var WINDOWS = !MOBILE && /Windows/i.test(UA);
-  var SETUP = new URL('tools/ra-default-browser-setup.cmd', document.currentScript ? document.currentScript.src : location.href).href;
+  var MAC = !MOBILE && /Macintosh/i.test(UA);
   var KINDS = {
     claude: { label: 'Claude links', app: 'Claude app' },
     drive: { label: 'Drive links', app: MOBILE ? 'Drive app' : null },
@@ -37,14 +36,14 @@
     var d = defaults(), s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     var out = {};
-    Object.keys(KINDS).forEach(function (k) { var v = (s && s[k]) || d[k]; out[k] = valid(k, v) ? v : 'tab'; });
+    Object.keys(KINDS).forEach(function (k) { var v = (s && s[k]) || d[k]; if (v === 'default') v = 'copy'; out[k] = valid(k, v) ? v : 'tab'; });
     return out;
   }
   function valid(k, v) {
     if (v === 'tab' || v === 'ask') return true;
     if (v === 'window') return true; /* stored as-is; acts as a tab on phones */
     if (v === 'app') return !!KINDS[k].app;
-    if (v === 'default') return WINDOWS; /* Windows' default browser, through the ra-open: helper */
+    if (v === 'copy') return !MOBILE;
     return false;
   }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -65,7 +64,7 @@
   function options(k) {
     var o = [[k + ':tab', 'Tab']];
     if (!MOBILE) o.push([k + ':window', 'Window']);
-    if (WINDOWS) o.push([k + ':default', 'Default']);
+    if (!MOBILE) o.push([k + ':copy', 'Copy']);
     if (KINDS[k].app) o.push([k + ':app', 'App']);
     o.push([k + ':ask', 'Ask']);
     return o;
@@ -106,8 +105,20 @@
     if (k === 'drive' && ANDROID) { var pkg = drivePkg(u); if (pkg) { location.href = androidIntent(u, pkg); return; } }
     openTab(u.href);
   }
-  /* Hands the link to Windows, which opens it in the default browser (set up once with tools/ra-default-browser-setup.cmd). */
-  function openDefault(u) { location.href = 'ra-open:' + encodeURIComponent(u.href); }
+  /* Copies the link so it can be pasted into another browser. */
+  function toast(msg) {
+    css(); var t = document.createElement('div'); t.className = 'ralk-toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function () { t.classList.add('out'); }, 2600); setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3000);
+  }
+  function copyLink(u) {
+    var done = function () { toast('Link copied. Paste it into your browser with ' + (MAC ? '⌘V' : 'Ctrl+V') + '.'); };
+    var fallback = function () {
+      var ta = document.createElement('textarea'); ta.value = u.href; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta);
+      if (ok) done(); else { toast('Couldn’t copy. Opening it in a tab instead.'); openTab(u.href); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u.href).then(done, fallback); else fallback();
+  }
   function shareTo(u) {
     if (navigator.share) { navigator.share({ url: u.href }).catch(function () {}); return; }
     openTab(u.href);
@@ -116,12 +127,14 @@
     if (how === 'app') return openApp(k, u);
     if (how === 'window') return openWindow(u.href);
     if (how === 'share') return shareTo(u);
-    if (how === 'default') return WINDOWS ? openDefault(u) : openTab(u.href);
+    if (how === 'copy') return MOBILE ? openTab(u.href) : copyLink(u);
     return openTab(u.href);
   }
 
   /* the "Open with" list */
-  var CSS = '.ralk-scrim{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:ralkF .18s ease-out}' +
+  function css() { if (!document.getElementById('ralk-css')) { var st = document.createElement('style'); st.id = 'ralk-css'; st.textContent = CSS; document.head.appendChild(st); } }
+  var CSS = '.ralk-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483001;max-width:min(92vw,460px);padding:11px 16px;border-radius:14px;background:var(--ink,#1c1c1c);color:var(--bg,#fff);font:500 14px/1.35 var(--f-body,system-ui,sans-serif);box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .35s}.ralk-toast.out{opacity:0}' +
+    '.ralk-scrim{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:ralkF .18s ease-out}' +
     '.ralk{background:var(--surface,#fff);color:var(--ink,#1c1c1c);width:100%;max-width:440px;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;box-shadow:0 -10px 30px rgba(0,0,0,.25);animation:ralkU .24s cubic-bezier(.2,.8,.2,1);font:15px/1.4 var(--f-body,system-ui,sans-serif)}' +
     '@media (min-width:600px){.ralk-scrim{align-items:center}.ralk{border-radius:22px;padding:16px 18px 18px}}' +
     '.ralk .g{width:40px;height:5px;border-radius:3px;background:currentColor;opacity:.2;margin:0 auto 10px}' +
@@ -139,16 +152,16 @@
     tab: 'M3 6h18v13H3zM3 10h18M7 6v4',
     window: 'M4 5h16v14H4zM4 9h16M14 13h4v4',
     share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',
-    'default': 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9'
+    copy: 'M9 9h11v11H9zM5 15H4V4h11v1'
   };
   function ask(k, u) {
-    if (!document.getElementById('ralk-css')) { var st = document.createElement('style'); st.id = 'ralk-css'; st.textContent = CSS; document.head.appendChild(st); }
+    css();
     var list = [];
     var an = KINDS[k].app ? appName(k, u) : null;
     if (an) list.push(['app', 'Open in the ' + an]);
     list.push(['tab', 'New tab']);
     if (!MOBILE) list.push(['window', 'New window']);
-    if (WINDOWS) list.push(['default', 'Default browser']);
+    if (!MOBILE) list.push(['copy', 'Copy link (to paste into another browser)']);
     if (MOBILE && navigator.share) list.push(['share', 'Another app…']);
     var scrim = document.createElement('div'); scrim.className = 'ralk-scrim';
     scrim.innerHTML = '<div class="ralk" role="dialog" aria-modal="true" aria-labelledby="ralk-t"><div class="g"></div><h3 id="ralk-t">Open with</h3><p class="u"></p>' +
@@ -184,10 +197,9 @@
   window.RALinks = {
     get: get, set: set, mobile: MOBILE, open: function (url) { var u = new URL(url, location.href), k = kindOf(u), how = get(k); if (how === 'ask') ask(k, u); else go(how, k, u); },
     rows: function () { return Object.keys(KINDS).map(function (k) { return { k: k, label: KINDS[k].label, cur: k + ':' + get(k), opts: options(k) }; }); },
-    windows: WINDOWS, setupUrl: SETUP,
     help: MOBILE ? 'Tab: a browser tab. App: the Claude or Drive app (a tab if it isn’t installed). Ask: choose each time, including any other app. Only changes this device.'
       : 'Tab: a browser tab. Window: a window of its own. App: the Claude desktop app.' +
-        (WINDOWS ? ' Default: your Windows default browser. It needs a one-time setup on this computer: <a href="' + SETUP + '" download>download the setup file</a> and double-click it.' : '') +
+        ' Copy: copies the link so you can paste it into another browser, such as Zen.' +
         ' Ask: choose each time. Only changes this computer.'
   };
 })();
