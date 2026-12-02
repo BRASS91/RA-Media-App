@@ -27,8 +27,33 @@ const SHORT: Record<string, string> = {
 };
 const WINDOW = 120; // minutes after the set time during which a missed reminder is still sent
 
-type Task = { id: string; title: string; day: string; done?: boolean; who?: string; episode?: string; stage?: string; mins?: number };
+type Task = { id: string; title: string; day: string; done?: boolean; who?: string; episode?: string; stage?: string; mins?: number; order?: number };
 type Msg = { title: string; body: string; url: string; tag: string };
+type Job = { key: string; who: string; quiet?: boolean; make: (role: string) => Msg | null };
+
+// Work blocks: the same layout as the app's Today page (otm/index.html, dayBlocks). The Producer's work hours
+// (settings.workHours, default 11:00 to 17:00) are filled task by task in order, with a break between tasks.
+const STAGE_SEQ = ["Research", "Script", "Pre-production", "Shoot", "Assistant edit", "Edit", "Release"];
+const BLOCK_WINDOW = 10; // a block alert is only sent within 10 minutes of its time
+// deno-lint-ignore no-explicit-any
+function workHours(settings: any) {
+  const w = { start: "11:00", end: "17:00", breakMins: 15, notify: true, ...(settings.workHours || {}) };
+  const b = parseInt(String(w.breakMins), 10);
+  w.breakMins = isNaN(b) ? 15 : Math.max(0, b);
+  return w;
+}
+function dayBlocks(tasks: Task[], d: string, w: { start: string; breakMins: number }) {
+  const mine = tasks.filter((t) => t.day === d && (t.who || "both") !== "host");
+  const auto = mine.slice().sort((a, b) => {
+    let sa = STAGE_SEQ.indexOf(a.stage || ""), sb = STAGE_SEQ.indexOf(b.stage || "");
+    if (sa < 0) sa = 99; if (sb < 0) sb = 99;
+    return (sa - sb) || ((b.mins || 0) - (a.mins || 0)) || String(a.title).localeCompare(String(b.title));
+  });
+  const ordered = auto.map((t, i) => ({ t, k: typeof t.order === "number" ? t.order : 1000 + i })).sort((a, b) => a.k - b.k).map((x) => x.t);
+  let at = toMin(w.start);
+  return ordered.map((t, i) => { const len = Math.max(5, t.mins || 30); if (i) at += w.breakMins; const b = { t, s: at, e: at + len }; at += len; return b; });
+}
+const clk = (m: number) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${(h % 12) || 12}:${mm < 10 ? "0" : ""}${mm} ${h < 12 ? "am" : "pm"}`; };
 
 let secrets: Record<string, string> | null = null;
 async function getSecrets() {
@@ -74,7 +99,7 @@ function buildJobs(rows: any[], now: ReturnType<typeof localNow>, force?: string
   const rems: any[] = rows.filter((r) => r.col === "reminders").map((r) => ({ ...r.data, id: r.id }));
   const due = (t: string) => force ? false : now.min >= toMin(t) && now.min < toMin(t) + WINDOW;
   const open = (d: string) => tasks.filter((t) => t.day === d && !t.done).sort((a, b) => (b.mins || 0) - (a.mins || 0));
-  const jobs: { key: string; who: string; make: (role: string) => Msg | null }[] = [];
+  const jobs: Job[] = [];
 
   const morning = (role: string): Msg | null => {
     const ts = forRole(open(now.date), role);
@@ -119,6 +144,19 @@ function buildJobs(rows: any[], now: ReturnType<typeof localNow>, force?: string
     if (!today || !due(r.time)) continue;
     jobs.push({ key: "rem-" + r.id, who: r.who || "all", make: () => ({ title: r.title || "Reminder", body: r.text || "", url: "./otm/#today", tag: "rem-" + r.id + "-" + now.date }) });
   }
+  // Work blocks: an alert when each block starts and when it ends (skipped once the task is marked done).
+  const W = workHours(settings);
+  if (!force && W.notify !== false) {
+    const blocks = dayBlocks(tasks, now.date, W);
+    const near = (m: number) => now.min >= m && now.min < m + BLOCK_WINDOW;
+    blocks.forEach((b, i) => {
+      if (b.t.done) return;
+      const next = blocks[i + 1];
+      const nextLine = next ? (W.breakMins ? `Then a ${W.breakMins}-minute break. Next at ${clk(next.s)}: ${label(next.t)}` : `Next at ${clk(next.s)}: ${label(next.t)}`) : "This is the last block today.";
+      if (near(b.s)) jobs.push({ key: `blk-s-${b.t.id}`, who: "producer", quiet: true, make: () => ({ title: `Start: ${label(b.t)}`, body: `${clk(b.s)} to ${clk(b.e)} · ${dur(b.e - b.s)}\n${nextLine}`, url: "./otm/#today", tag: `blk-${b.t.id}` }) });
+      if (near(b.e)) jobs.push({ key: `blk-e-${b.t.id}`, who: "producer", quiet: true, make: () => ({ title: `Time's up: ${label(b.t)}`, body: (next ? `${W.breakMins ? "Take your " + W.breakMins + "-minute break. " : ""}Next at ${clk(next.s)}: ${label(next.t)}` : "That's the last block today. Mark it done in the app.") , url: "./otm/#today", tag: `blk-${b.t.id}` }) });
+    });
+  }
   return jobs;
 }
 
@@ -156,9 +194,9 @@ async function tick(force?: string, onlyEmail?: string) {
   const { data: subs } = await q;
   let sent = 0;
   for (const j of jobs) {
-    // Keep a copy in the app's Prompts list (once per job per day).
+    // Keep a copy in the app's Prompts list (once per job per day). Work-block alerts are not copied.
     const all = j.make("all");
-    if (all && !force && await claim(`prompt:${j.key}:${now.date}`)) {
+    if (all && !force && !j.quiet && await claim(`prompt:${j.key}:${now.date}`)) {
       await db.from("records").upsert({ app: RA_APP, col: "prompts", id: `${j.key}-${now.date}`, data: { title: all.title, body: all.body, at: new Date().toISOString(), read: false } }, { onConflict: "app,col,id", ignoreDuplicates: true });
     }
     for (const s of subs || []) {
