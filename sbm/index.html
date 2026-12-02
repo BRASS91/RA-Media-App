@@ -44,7 +44,21 @@ a{color:var(--link)}
 :focus-visible{outline:2px solid var(--accent-fg);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 .app{height:100%;display:flex;flex-direction:column;overflow:hidden}
-.main{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;position:relative}
+.main{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;position:relative}
+/* Day/Calendar switch, week strip and the sliding content (same layout as Off The Map, in SailorBloodMo0n's colours) */
+.wrap,.pane-list{position:relative}
+.pagebody{display:flex;flex-direction:column;gap:20px;min-width:0}
+.pane-list>.pagebody{gap:16px}
+.peek{position:absolute;pointer-events:none;display:flex;flex-direction:column;gap:20px;background:transparent;margin:0!important}
+.pane-list>.peek{gap:16px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--sand);border-radius:12px;padding:3px}
+.seg button{min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;font-size:14px}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.weekscroll{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.weekscroll::-webkit-scrollbar{display:none}
+@media (pointer:fine){.weekscroll{scrollbar-width:thin;padding-bottom:4px}.weekscroll::-webkit-scrollbar{display:block;height:6px}.weekscroll::-webkit-scrollbar-thumb{background:rgba(var(--line-rgb),.25);border-radius:3px}}
+.wk{flex:0 0 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;scroll-snap-align:start;box-sizing:border-box}
+.wklab{grid-column:1/-1;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--muted);padding:0 2px 2px}
 .wrap{padding:14px 20px 104px;display:flex;flex-direction:column;gap:20px;max-width:1100px;margin:0 auto}
 .panes{display:flex;flex-direction:column;min-height:100%}
 .pane-list{display:flex;flex-direction:column;gap:16px;padding:14px 0 104px}
@@ -55,7 +69,7 @@ a{color:var(--link)}
 .cols{display:flex;flex-direction:column;gap:20px}
 .col{display:flex;flex-direction:column;gap:20px;min-width:0}
 /* nav */
-.nav{order:2;flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--surface2);border-top:1px solid rgba(var(--line-rgb),.14);padding:6px 8px calc(10px + env(safe-area-inset-bottom,0px))}
+.nav{order:2;flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface2);border-top:1px solid rgba(var(--line-rgb),.14);padding:6px 8px calc(10px + env(safe-area-inset-bottom,0px))}
 .nav .rail-top{display:none}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;text-decoration:none;color:var(--muted);font-size:11px;line-height:1;border-radius:16px}
 .tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -104,7 +118,9 @@ h3{margin:0;font-family:var(--f-display);font-weight:800;font-size:26px;line-hei
 .feature .m{font-size:13px;color:var(--card-muted)}
 .segs{display:grid;gap:4px}
 .segs i{display:block;height:6px;border-radius:3px;background:var(--card-track)}
-.notice{border-radius:14px;padding:12px 14px;font-size:14px;background:var(--info-bg);display:flex;gap:10px;align-items:flex-start}
+.notice{border-radius:12px;padding:10px 12px;font-size:13px;background:var(--info-bg);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.notice .dot{width:8px;height:8px;border-radius:50%;flex:none;background:currentColor}
+.tip{position:fixed;z-index:40;max-width:min(260px,calc(100vw - 16px));box-sizing:border-box;background:var(--ink);color:var(--on-ink);font-size:13px;line-height:1.35;padding:7px 10px;border-radius:10px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .notice.warn{background:var(--warn-bg);color:var(--warn-fg)}
 .empty{border:1.5px dashed rgba(var(--line-rgb),.3);border-radius:16px;padding:24px 18px;text-align:center;color:var(--muted);font-size:14px}
 /* buttons */
@@ -189,6 +205,27 @@ h3{margin:0;font-family:var(--f-display);font-weight:800;font-size:26px;line-hei
 .scrim{position:fixed;inset:0;background:var(--scrim);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
 @media (min-width:600px){.scrim{align-items:center}.sheet{border-radius:22px;max-height:88vh}}
+/* the settings sheet */
+.scrim.setscrim{align-items:flex-end!important;animation:setFade .22s ease-out}
+.sheet.setsheet{padding:0;gap:0;overflow:hidden;max-width:640px;height:72dvh;max-height:100dvh;border-radius:24px 24px 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.2);transition:height .28s cubic-bezier(.2,.8,.2,1),border-radius .28s,max-width .28s}
+.sheet.setsheet.full{height:100dvh;border-radius:0;max-width:none}
+.sheet.setsheet.enter{animation:setUp .3s cubic-bezier(.2,.8,.2,1)}
+.sheet.setsheet.dragging{transition:none}
+@keyframes setUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes setFade{from{background:transparent}}
+.sethandle{flex:none;display:flex;justify-content:center;padding:10px 0 6px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.setsheet.full .sethandle{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.grab{width:44px;height:5px;border-radius:3px;background:rgba(var(--line-rgb),.3)}
+.sethead{flex:none;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,max-content) minmax(max-content,1fr);align-items:center;gap:6px;padding:0 8px 8px 10px;touch-action:none;user-select:none;-webkit-user-select:none}
+.sethead h2{margin:0;font-family:var(--f-display);font-weight:800;font-size:22px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sethead .setnav{justify-self:start}.sethead .tb-logo{justify-self:end}
+.setbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.setbody>*{flex:none}
+.setsheet.full .setbody{max-width:760px;width:100%;margin:0 auto}
+.setlabel{margin:8px 4px 0;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.setbody .list>*+*{border-top:1px solid rgba(var(--line-rgb),.1)}
+.setlink{display:flex;align-items:center}.setlink .item{flex:1;min-width:0}
+.setin{width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(var(--line-rgb),.25);background:var(--field);color:var(--ink)}
 .field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
 .field input,.field select,.field textarea{min-height:48px;width:100%;padding:0 14px;border-radius:12px;border:1px solid rgba(var(--line-rgb),.25);background:var(--field);color:var(--ink);font-size:15px;font-weight:400}
 .field textarea{padding:12px 14px;min-height:88px;resize:vertical}
@@ -238,6 +275,7 @@ body.gate .nav,body.gate .fab,body.gate .topbar{display:none}
 <button class="fab" type="button" data-act="add" aria-label="Quick add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="sheet"></div>
 <div id="toast" class="toast" role="status" hidden></div>
+<div id="tip" class="tip" role="tooltip" hidden></div>
 <script src="../vendor/supabase-2.45.4.js"></script>
 <script src="../links.js"></script>
 <script>
@@ -376,7 +414,7 @@ function queueDays(d){var n=0;for(var i=0;i<14;i++){var x=addD(d,i);if(sett().sh
 var SB_URL='https://fbskjgluladhqocklyre.supabase.co', SB_KEY='sb_publishable_rJg33Y3FlK_3lCIPW1jQ8Q_VAjcEUXp';
 var RA_APP='sbm', RA_HOME='../';
 var COLS=['videos','shorts','ideas','stories','tasks','checks'], CACHE_KEY='ra-sbm-cache-v1', OUT_KEY='ra-sbm-outbox-v1', sb=null, chan=null, rT=null;
-S.session=null; S.signin={email:'',sent:false,busy:false,msg:'',mode:null}; S.cachedAt=null; S.outbox=[]; S.saveErr=false;
+S.session=null; S.cachedAt=null; S.outbox=[]; S.saveErr=false;
 /* Changes are saved on the phone first (the outbox), then sent to Supabase in order and retried until they land. */
 function jm(a,b){if(!a||typeof a!=='object'||Array.isArray(a)||!b||typeof b!=='object'||Array.isArray(b))return b;var r=Object.assign({},a);Object.keys(b).forEach(function(k){r[k]=jm(r[k],b[k]);});return r;}
 function timed(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej({timeout:true,message:'timeout'});},ms);})]);}
@@ -474,7 +512,7 @@ async function start(){
   sb.auth.onAuthStateChange(function(ev,session){
     var had=!!S.session;S.session=session;if(session&&had&&ev==='USER_UPDATED')render();
     /* Never call Supabase inside this callback; defer it. */
-    if(session&&!had){S.signin={email:'',sent:false,busy:false,msg:'',mode:S.signin.mode};setTimeout(connect,0);}
+    if(session&&!had)setTimeout(connect,0);
     if(!session&&ev==='SIGNED_OUT'){S.dbState='signedout';render();}
   });
   var g=await sb.auth.getSession();var s=g.data&&g.data.session;
@@ -487,82 +525,13 @@ document.addEventListener('visibilitychange',function(){
 window.addEventListener('online',function(){if(sb&&S.session){flushWait=3000;flush();connect();}});
 window.addEventListener('offline',function(){if(S.dbState==='ready'){S.dbState='offline';render();}});
 
-/* ---------- sign-in ---------- */
-function siMode(){return S.signin.mode||lsGet('sbm-signinMode','password');}
-async function sendLink(email){
-  S.signin.busy=true;S.signin.msg='';render();
-  var r=await sb.auth.signInWithOtp({email:email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
-  S.signin.busy=false;
-  if(r.error)S.signin.msg=/rate/i.test(r.error.message||'')?'Too many requests. Wait a minute, then try again.':'That didn’t send. Check the address and your connection, then try again.';
-  else{S.signin.email=email;S.signin.sent=true;}
-  render();
-}
-async function verifyCode(code){
-  S.signin.busy=true;S.signin.msg='';render();
-  var r=await sb.auth.verifyOtp({email:S.signin.email,token:code,type:'email'});
-  S.signin.busy=false;
-  if(r.error){S.signin.msg='That code didn’t work. Check it, or send a new one.';render();}
-}
-async function signInPassword(email,pw){
-  S.signin.busy=true;S.signin.msg='';S.signin.email=email;render();
-  var r=await sb.auth.signInWithPassword({email:email,password:pw});
-  S.signin.busy=false;
-  if(r.error){S.signin.msg=/invalid/i.test(r.error.message||'')?'That email and password don’t match. Use the temporary password Rian sent you, or sign in with an email link.':(/rate/i.test(r.error.message||'')?'Too many tries. Wait a minute, then try again.':'Couldn’t sign in. Check your connection and try again.');render();return;}
-  lsSet('sbm-signinMode','password');
-}
-async function setPassword(p1){
-  if(p1.length<8){toast('Use at least 8 characters.');return;}
-  var r=await sb.auth.updateUser({password:p1});
-  if(r.error){toast(/same/i.test(r.error.message||'')?'That’s already your password.':'Couldn’t save it: '+(r.error.message||'try again')+'.');return;}
-  lsSet('sbm-signinMode','password');closeSheet();toast('Password saved. Use it next time you sign in.');
-}
+/* ---------- sign-in ----------
+   Signing in, passwords and first-time setup all happen in the R&A hub. Signed out, this app sends you there. */
 function signOut(){if(!sb)return;sb.auth.signOut().then(function(){try{localStorage.removeItem(CACHE_KEY);localStorage.removeItem(OUT_KEY);}catch(e){}S.outbox=[];COLS.forEach(function(k){S[k]={};});S.settings=null;S.session=null;S.dbState='signedout';if(chan){sb.removeChannel(chan);chan=null;}closeSheet();location.replace(RA_HOME+'#signin');});}
-function viewSignIn(){if(S.dbState==='signedout'){location.replace(RA_HOME+'#signin');return '<div class="wrap"><div class="empty">Opening sign-in…</div></div>';}return viewSignInOld();}
-function viewSignInOld(){
-  var s=S.signin,mode=siMode(),msg=s.msg?'<div class="notice warn">'+esc(s.msg)+'</div>':'',body;
-  if(S.dbState==='error'&&!sb)return '<div class="wrap signin"><div class="sihead">'+LOGO+'<h1>Can’t reach the app’s data</h1><p class="sub">Check your connection and reload.</p></div></div>';
-  if(mode==='password'){
-    body='<form data-form="pwsignin" class="stack"><label class="field">Email<input id="si-email" type="email" autocomplete="username" inputmode="email" required placeholder="you@example.com" value="'+esc(s.email)+'"></label><label class="field">Password<input id="si-pw" type="password" autocomplete="current-password" required></label><button class="btn" type="submit"'+(s.busy?' disabled':'')+'>'+(s.busy?'Signing in…':'Sign in')+'</button></form><button class="linkbtn" type="button" data-sact="mode-link" style="align-self:center">Email me a sign-in link instead</button>';
-  }else if(!s.sent){
-    body='<form data-form="signin" class="stack"><label class="field">Email<input id="si-email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com" value="'+esc(s.email)+'"></label><button class="btn" type="submit"'+(s.busy?' disabled':'')+'>'+(s.busy?'Sending…':'Email me a sign-in link')+'</button></form><button class="linkbtn" type="button" data-sact="mode-password" style="align-self:center">Sign in with a password instead</button>';
-  }else{
-    body='<div class="card pad stack" style="gap:4px"><span style="font-weight:600">Check your email</span><span class="sub">We sent a sign-in link to <strong>'+esc(s.email)+'</strong>. Open it on this device. If the email shows a 6-digit code, you can enter it here instead.</span></div><form data-form="code" class="stack"><label class="field">Code<input id="si-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="000000" style="letter-spacing:.3em;font-family:var(--f-mono)"></label><button class="btn" type="submit"'+(s.busy?' disabled':'')+'>'+(s.busy?'Checking…':'Sign in')+'</button></form><div class="row" style="gap:16px;justify-content:center;flex-wrap:wrap"><button class="linkbtn" type="button" data-sact="resend">Send a new link</button><button class="linkbtn" type="button" data-sact="change">Use a different email</button></div>';
-  }
-  return '<div class="wrap signin"><div class="sihead">'+LOGO+'<div class="eyebrow">SAILORBLOODMO0N</div><h1>Sign in</h1><p class="sub" style="margin:0">Only approved team members can sign in.</p></div>'+msg+body+'</div>';
-}
-function mustChange(){return false;} /* passwords are handled in the R&A home */
-function viewNewPassword(){
-  var em=S.session&&S.session.user?S.session.user.email:'',m=S.ui.pwMsg?'<div class="notice warn">'+esc(S.ui.pwMsg)+'</div>':'';
-  return '<div class="wrap signin"><div class="sihead">'+LOGO+'<div class="eyebrow">WELCOME</div><h1>Create your password</h1><p class="sub" style="margin:0">You signed in as <strong>'+esc(em)+'</strong> with a temporary password. Choose your own before you start. You’ll use it from now on.</p></div>'+m+
-    '<form data-form="firstpw" class="stack"><label class="field">New password<input id="np1" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label><label class="field">Type it again<input id="np2" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn" type="submit"'+(S.ui.pwBusy?' disabled':'')+'>'+(S.ui.pwBusy?'Saving…':'Save and continue')+'</button></form><button class="linkbtn" type="button" data-sact="signout" style="align-self:center">Sign out</button></div>';
-}
-async function firstPassword(p1,p2){
-  S.ui.pwMsg='';
-  if(p1.length<8){S.ui.pwMsg='Use at least 8 characters.';render();return;}
-  if(p1!==p2){S.ui.pwMsg='The two passwords don’t match.';render();return;}
-  S.ui.pwBusy=true;render();
-  var r=await sb.auth.updateUser({password:p1,data:{must_change_password:false}});
-  S.ui.pwBusy=false;
-  if(r.error){S.ui.pwMsg=/same/i.test(r.error.message||'')?'Pick a password different from the temporary one.':'Couldn’t save it: '+(r.error.message||'try again')+'.';render();return;}
-  if(r.data&&r.data.user&&S.session)S.session.user=r.data.user;
-  lsSet('sbm-signinMode','password');render();toast('Password saved.');
-}
+function viewSignIn(){location.replace(RA_HOME+'#signin');return '<div class="wrap"><div class="empty">Opening sign-in…</div></div>';}
 function viewDenied(){var em=S.session&&S.session.user?S.session.user.email:'';return '<div class="wrap signin"><div class="sihead">'+LOGO+'<h1>No access yet</h1><p class="sub">'+esc(em)+' doesn’t have access to SailorBloodMo0n. An R&amp;A admin can add it in Settings → Accounts.</p></div><a class="btn" href="'+RA_HOME+'">Back to R&amp;A</a><button class="btn quiet" type="button" data-sact="signout">Sign out</button></div>';}
-document.addEventListener('submit',function(ev){
-  var f=ev.target.closest('[data-form="signin"],[data-form="code"],[data-form="pwsignin"],[data-form="setpw"],[data-form="firstpw"]');if(!f)return;ev.preventDefault();ev.stopImmediatePropagation();
-  var k=f.getAttribute('data-form');
-  if(k==='pwsignin'){var e0=(document.getElementById('si-email').value||'').trim(),p0=document.getElementById('si-pw').value||'';if(e0&&p0)signInPassword(e0,p0);return;}
-  if(k==='setpw'){setPassword(document.getElementById('pw-new').value||'');return;}
-  if(k==='firstpw'){firstPassword(document.getElementById('np1').value||'',document.getElementById('np2').value||'');return;}
-  if(k==='signin'){var em=(document.getElementById('si-email').value||'').trim();if(em)sendLink(em);return;}
-  var c=(document.getElementById('si-code').value||'').replace(/\D/g,'');if(c)verifyCode(c);
-},true);
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-sact]');if(!b)return;var a=b.getAttribute('data-sact');
-  if(a==='resend')sendLink(S.signin.email);
-  if(a==='mode-link'){var e1=document.getElementById('si-email');S.signin={email:e1?e1.value.trim():S.signin.email,sent:false,busy:false,msg:'',mode:'link'};lsSet('sbm-signinMode','link');render();}
-  if(a==='mode-password'){S.signin={email:S.signin.email,sent:false,busy:false,msg:'',mode:'password'};lsSet('sbm-signinMode','password');render();}
-  if(a==='change'){S.signin={email:S.signin.email,sent:false,busy:false,msg:'',mode:'link'};render();}
   if(a==='retry'&&sb&&S.session){flushWait=3000;flush();connect();}
   if(a==='signout')signOut();
 });
@@ -578,10 +547,10 @@ function wide(){return window.matchMedia('(min-width:600px)').matches;}
 
 /* ---------- shared bits ---------- */
 var LOGO='<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M19 3.5a12.5 12.5 0 1 0 9.5 20.6A10.5 10.5 0 0 1 19 3.5z" fill="var(--accent)"/><path d="M24 6.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="var(--short)"/></svg>';
-var TABS=[['today','Today','M8 4h8v3H8zM8 5.5H5V21h14V5.5h-3M9 13l2 2 4-4'],['month','Month','M4 6h16v14H4zM4 10h16M9 3v5M15 3v5'],['videos','Videos','M3 6h13v12H3zM16 10l5-3v10l-5-3'],['shorts','Shorts','M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 9.5l3.5 2.5-3.5 2.5z'],['ideas','Ideas','M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z']];
+var TABS=[['today','Today','M8 4h8v3H8zM8 5.5H5V21h14V5.5h-3M9 13l2 2 4-4'],['videos','Videos','M3 6h13v12H3zM16 10l5-3v10l-5-3'],['shorts','Shorts','M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 9.5l3.5 2.5-3.5 2.5z'],['ideas','Ideas','M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z']];
 var HOMELINK='<a href="'+RA_HOME+'" class="homelink" aria-label="R&amp;A home" title="Back to the R&amp;A home screen">'+LOGO+'<svg class="homeback" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>';
 function renderNav(active){
-  var a=active==='video'?'videos':active;
+  var a=active==='video'?'videos':active==='month'?'today':active;
   document.getElementById('nav').innerHTML='<div class="rail-top">'+HOMELINK+'<button class="railadd" type="button" data-act="add" aria-label="Quick add">'+svg('M12 5v14M5 12h14')+'</button></div>'+
     TABS.map(function(t){return '<a class="tab" href="#'+t[0]+'"'+(a===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+t[2]+'"/></svg><span>'+t[1]+'</span></a>';}).join('');
 }
@@ -591,7 +560,7 @@ function initial(){var n=(S.me&&S.me.name)||(S.session&&S.session.user&&S.sessio
 function topbarHtml(r){
   var t='',eb=TB.eb,back=null,base='SailorBloodMo0n';
   if(r.v==='today'){t='Today';eb=base+' · daily plan';}
-  else if(r.v==='month'){t='Month';eb=base+' · releases and shorts';}
+  else if(r.v==='month'){t='Calendar';eb=base+' · releases and shorts';}
   else if(r.v==='videos'){t='Videos';eb=eb||base;}
   else if(r.v==='video'){var v=S.videos[r.id];back=['#videos','Videos'];t=v?vName(v):'Video';eb=v?(SHOW[v.show]||base):'Videos';}
   else if(r.v==='shorts'){t='Shorts';eb=eb||base;}
@@ -602,13 +571,15 @@ function topbarHtml(r){
     '<div class="tb-act">'+
     '<button class="tb-avatar" type="button" data-act="account" aria-label="Account and settings" title="'+esc(em?em+' · account and settings':'Account and settings')+'"><span class="avatar">'+esc(initial())+'</span></button></div></div>';
 }
-function banner(){var ro=S.readOnly?'<div class="notice">View only. You can look around, but changes won’t save.</div>':'';return ro+banner0();}
+function banner(){var ro=S.readOnly?'<div class="notice"><span class="dot"></span>View only. You can look around, but changes won’t save.</div>':'';return ro+banner0();}
+var RETRY='<button class="linkbtn" type="button" data-sact="retry" style="min-height:0;padding:0;color:inherit;text-decoration:underline">';
 function banner0(){
   var n=S.outbox.length,pend=n?(n===1?'1 change':n+' changes'):'';
-  if(S.dbState==='offline')return '<div class="notice">You\u2019re offline. Showing the last copy'+(S.cachedAt?' from '+esc(fmtTime(S.cachedAt)):'')+'.'+(pend?' '+pend+' will save when you\u2019re back online.':'')+'</div>';
-  if(S.dbState==='stale'||S.dbState==='error')return '<div class="notice warn">Can\u2019t reach the data right now.'+(S.cachedAt?' Showing the last copy.':'')+' <button class="linkbtn" type="button" data-sact="retry" style="min-height:0;padding:0">Try again</button></div>';
-  if(S.saveErr&&pend)return '<div class="notice warn">'+pend+' waiting to save. Retrying\u2026</div>';
-  if(S.dbState==='loading'&&!S.cachedAt)return '<div class="notice">Loading the channel data\u2026</div>';
+  if(S.dbState==='offline')return '<div class="notice"><span class="dot"></span>You’re offline. Showing the plan'+(S.cachedAt?' as of '+esc(fmtTime(S.cachedAt)):' from your last visit')+'.'+(pend?' '+pend+' saved on this device, sending when you’re back online.':' Changes save once you’re back online.')+'</div>';
+  if(S.dbState==='error')return '<div class="notice warn"><span class="dot"></span>Couldn’t reach the data. Check your connection. '+RETRY+'Try again</button></div>';
+  if(S.dbState==='stale')return '<div class="notice"><span class="dot"></span>Couldn’t refresh, showing the saved copy. '+RETRY+'Try again</button></div>';
+  if(pend&&S.saveErr)return '<div class="notice"><span class="dot"></span>'+pend+' saved on this device, waiting to reach the server. '+RETRY+'Retry now</button></div>';
+  if(S.dbState==='loading'||S.dbState==='cached')return S.cachedAt?'<div class="notice"><span class="dot"></span>Syncing…</div>':'<div class="notice"><span class="dot"></span>Loading the channel data…</div>';
   if(S.dbState==='ready'&&!vals(S.videos).length)return '<div class="empty">No videos yet. Ask Claude in the project chat to load the production plan.</div>';
   return '';
 }
@@ -641,22 +612,32 @@ function viewToday(){
   var mins=items.reduce(function(a,x){return a+(x.m||0);},0),avail=(set.hours[dw]||0)*60;
   var live=items.filter(function(x){return x.live;})[0],film=items.filter(function(x){return x.film;})[0];
   var heading=set.holidays[d]?set.holidays[d]:live?(SHOW[live.show]+' goes live'):dw===0?'Rest day':film?'Film night':(function(){var big=items.filter(function(x){return x.kind!=='routine'||x.name==='queue'||x.name==='catchup'||x.name==='cuts';}).sort(function(a,b){return b.m-a.m;})[0];return big?(big.label||shortTitle(big.t)):'Light day';})();
-  var mon=mondayOf(d),strip='';
-  for(var i=0;i<7;i++){var x=addD(mon,i),its=itemsFor(x),shows={};its.forEach(function(y){if(y.kind!=='routine'||y.film)shows[y.show]=1;});
-    var dots=Object.keys(shows).slice(0,3).map(function(s){return '<i class="d-'+s+'"></i>';}).join('');
-    strip+='<button class="wd'+(x===real?' now':'')+'" type="button" data-act="setday" data-k="'+x+'" aria-pressed="'+(x===d)+'" aria-label="'+esc(fmt(x))+'"><span class="l">'+DOW[dow(x)].charAt(0)+'</span><span class="n">'+pd(x).getDate()+'</span><span class="dots">'+dots+'</span></button>';}
   var done=items.filter(function(x){return x.done;}).length;
-  var h='<div class="wrap">'+banner()+
+  var h='<div class="wrap">'+weekStrip(d)+todaySeg('day')+'<div class="pagebody">'+banner()+
     '<header class="stack" style="gap:10px"><div class="between" style="align-items:center"><div class="row"><span class="eyebrow">'+esc(fmt(d).toUpperCase())+' · '+(wk.week===5?'CATCH-UP WEEK':'WEEK '+wk.week)+' · '+esc(monthName(wk.month,true).toUpperCase())+'</span></div>'+
-    '<div class="row" style="gap:4px"><button class="iconbtn" type="button" data-act="shiftday" data-k="-1" aria-label="Previous day">'+svg(BACK)+'</button>'+(d!==real?'<button class="btn quiet sm" type="button" data-act="setday" data-k="'+real+'">Today</button>':'')+'<button class="iconbtn" type="button" data-act="shiftday" data-k="1" aria-label="Next day">'+svg(CHEV)+'</button></div></div>'+
+    (d!==real?'<button class="btn quiet sm" type="button" data-act="setday" data-k="'+real+'" data-tip="Back to today">Today</button>':'')+'</div>'+
     '<div><h1>'+esc(heading)+'</h1><div class="sub" style="margin-top:4px">'+(dw===0?'Off, apart from the 30-minute review':hrs(mins)+' planned · '+(avail?hrs(avail)+' day':'no time set for today'))+(mins>avail+30&&avail?' · over by '+hrs(mins-avail):'')+'</div></div></header>'+
     (set.holidays[d]?'<div class="notice warn">'+esc(set.holidays[d])+'. If you’re taking it off, move today’s work to the day before.</div>':'')+
-    '<div class="cols"><div class="col"><div class="week" role="group" aria-label="This week">'+strip+'</div>'+
+    '<div class="cols"><div class="col">'+
     '<section class="stack" aria-labelledby="tt"><div class="between"><h2 id="tt">'+(d===real?'Today’s tasks':'Tasks')+'</h2><span class="small">'+done+' of '+items.length+' done</span></div>'+
     (items.length?'<div class="list">'+items.map(function(x){return itemRow(x,d);}).join('')+'</div>':'<div class="empty">Nothing planned.</div>')+
     '<button class="linkbtn" type="button" data-act="add" data-k="task" style="align-self:flex-start">+ Add a task for '+esc(fmt(d))+'</button></section></div>'+
-    '<div class="col">'+releasesCard(relMonth(d))+upNext(d)+decisions()+lateCard(d)+'</div></div></div>';
+    '<div class="col">'+releasesCard(relMonth(d))+upNext(d)+decisions()+lateCard(d)+'</div></div></div></div>';
   return h;
+}
+/* The week strip: scroll sideways for other weeks; tap a day to open it. Same layout as Off The Map. */
+function weekStrip(d){
+  var real=today(),mon=mondayOf(d),out='';
+  for(var w=-8;w<=8;w++){var wm=addD(mon,7*w),we=addD(wm,6);
+    out+='<div class="wk'+(w===0?' cur':'')+'"><span class="wklab">'+esc((MON[pd(wm).getMonth()]+' '+pd(wm).getDate()+' – '+(pd(we).getMonth()===pd(wm).getMonth()?'':MON[pd(we).getMonth()]+' ')+pd(we).getDate()).toUpperCase())+'</span>';
+    for(var i=0;i<7;i++){var x=addD(wm,i),its=itemsFor(x),shows={};its.forEach(function(y){if(y.kind!=='routine'||y.film)shows[y.show]=1;});
+      var dots=Object.keys(shows).slice(0,3).map(function(sh){return '<i class="d-'+sh+'"></i>';}).join('');
+      out+='<button class="wd day'+(x===real?' now':'')+'" type="button" data-act="setday" data-k="'+x+'" aria-pressed="'+(x===d)+'" aria-label="'+esc(fmt(x))+'" data-tip="'+esc(fmt(x)+(its.length?' · '+its.length+' item'+(its.length>1?'s':''):' · nothing planned'))+'"><span class="l">'+DOW[dow(x)].charAt(0)+'</span><span class="n">'+pd(x).getDate()+'</span><span class="dots">'+dots+'</span></button>';}
+    out+='</div>';}
+  return '<div class="weekscroll" role="group" aria-label="Weeks" data-tip="Scroll sideways for earlier or later weeks. Tap a day to open it.">'+out+'</div>';
+}
+function todaySeg(v){
+  return '<div class="seg" role="tablist" aria-label="Today view"><button type="button" role="tab" aria-selected="'+(v==='day')+'" data-act="go" data-k="today" data-tip="One day: tasks, releases and what comes next">Day</button><button type="button" role="tab" aria-selected="'+(v==='cal')+'" data-act="go" data-k="month" data-tip="The month at a glance: releases, shorts, film nights and deadlines">Calendar</button></div>';
 }
 function relMonth(d){var n=videos().filter(function(v){return releaseOf(v)>=d;})[0];return n?n.month:prodMonth(d);}
 function shortTitle(t){return t.split(/[:;]/)[0];}
@@ -710,11 +691,11 @@ function viewMonth(){
     '<div class="pad between"><span class="row" style="font-weight:600">'+showDot('essay')+'Video essay</span><span class="small" style="text-align:right">'+(e?esc(fmt(releaseOf(e))):'3rd Saturday')+' · 8-week line</span></div>'+
     '<div class="pad between"><span class="row" style="font-weight:600">'+showDot('short')+'Shorts</span><span class="small" style="text-align:right">4 a week · Tue, Thu, Sat, Sun</span></div>'+
     '<div class="pad between"><span class="row" style="font-weight:600">'+showDot('channel')+'Film nights</span><span class="small" style="text-align:right">Fri or Sat evening, one shoot per weekend</span></div></div></section>';
-  return '<div class="panes"><div class="pane-list">'+banner()+
+  return '<div class="panes"><div class="pane-list">'+todaySeg('cal')+'<div class="pagebody">'+banner()+
     '<header class="between" style="align-items:flex-end"><div><div class="eyebrow">'+(n||e?'1 NEWS · 1 ESSAY · ':'')+slots.length+' SHORT SLOTS</div><h1>'+esc(monthName(m))+'</h1></div><div class="row" style="gap:6px"><button class="iconbtn" type="button" data-act="calmonth" data-k="-1" aria-label="Previous month">'+svg(BACK)+'</button><button class="iconbtn" type="button" data-act="calmonth" data-k="1" aria-label="Next month">'+svg(CHEV)+'</button></div></header>'+
     '<div class="legend"><span><span style="width:18px;height:10px;border-radius:3px;background:var(--essay)"></span>Essay live</span><span><span style="width:18px;height:10px;border-radius:3px;background:var(--news)"></span>News live</span><span><span class="dot d-short"></span>Short</span><span><span class="dot" style="box-shadow:inset 0 0 0 1.5px var(--short-ink)"></span>Open slot</span><span><span style="width:14px;height:12px;border-radius:3px;border:1.5px dashed var(--ink)"></span>Film night</span><span><span style="width:12px;height:3px;border-radius:2px;background:var(--muted)"></span>Deadline</span></div>'+
     '<div class="stack" style="gap:4px"><div class="cal-h" aria-hidden="true"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div class="cal">'+cells+'</div></div>'+
-    '<div class="only-narrow stack" style="gap:18px">'+detail+'</div></div><div class="pane-detail">'+detail+'</div></div>';
+    '<div class="only-narrow stack" style="gap:18px">'+detail+'</div></div></div><div class="pane-detail">'+detail+'</div></div>';
 }
 function dayList(d){
   var its=itemsFor(d).filter(function(x){return x.kind!=='routine'||x.film||x.name==='review';}),sh=shortsOn(d),isSlot=sett().shortDays.indexOf(dow(d))>=0;
@@ -868,17 +849,58 @@ function sheetReview(d){
     '<div class="notice'+(late.length?' warn':'')+'">'+(late.length?late.length+' deadline'+(late.length>1?'s':'')+' behind: '+esc(late.slice(0,3).map(function(s){return s.label+' ('+vName(s.v)+')';}).join(', ')):'Nothing behind.')+'</div><div class="notice'+(q<7?' warn':'')+'">Shorts queue: '+q+' day'+(q===1?'':'s')+' scheduled.</div>'+
     '<div class="small">Slip rule: if an essay misses its script lock, 75% or more done means cut a section and keep the date. Less than that, the essay moves to the next slot. The news roundup never moves; it ships shorter.</div>';
 }
-function sheetAccount(){
-  var em=S.session&&S.session.user?S.session.user.email:'',n=S.outbox.length;
-  return '<div class="between" style="align-items:center"><button class="linkbtn" type="button" data-act="close">Close</button><span class="eyebrow">ACCOUNT</span><a class="tb-logo" href="'+RA_HOME+'" aria-label="R&amp;A home" title="Back to the R&amp;A hub"><i aria-hidden="true"></i></a></div><h2>'+esc(em)+'</h2>'+
-    '<div class="list"><div class="pad between"><span style="font-weight:600">Saved to the cloud</span><span class="small">'+(n?n+' change'+(n>1?'s':'')+' waiting':'Everything is saved')+'</span></div>'+
-    '<div class="pad between" style="align-items:center"><span style="font-weight:600">Appearance</span><span class="chips"><button class="chip" type="button" data-act="settheme" data-k="light" aria-pressed="'+(theme()==='light')+'">Light</button><button class="chip" type="button" data-act="settheme" data-k="dark" aria-pressed="'+(theme()==='dark')+'">Dark</button></span></div>'+
-    (window.RALinks?'<div class="pad stack" style="gap:10px"><span style="font-weight:600">Open links</span>'+RALinks.rows().map(function(x){return '<div class="between" style="align-items:center;flex-wrap:wrap;gap:8px"><span>'+x.label+'</span><span class="chips">'+x.opts.map(function(o){return '<button class="chip" type="button" data-act="setlinks" data-k="'+o[0]+'" aria-pressed="'+(x.cur===o[0])+'">'+o[1]+'</button>';}).join('')+'</span></div>';}).join('')+'<span class="small">'+RALinks.help+'</span></div>':'')+'</div>'+
-    '<div class="stack" style="gap:8px"><h2 style="font-size:17px">Password</h2><p class="sub" style="margin:0">Set one to sign in without waiting for an email.</p><div class="row"><label class="sr" for="pw-new">New password</label><input id="pw-new" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" style="flex:1;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(var(--line-rgb),.25);background:var(--field);color:var(--ink)"><button class="btn" type="button" data-act="setpw">Save</button></div></div>'+
-    '<div class="stack" style="gap:6px"><h2 style="font-size:17px">Install the app</h2><p class="sub" style="margin:0">Android (Chrome): menu \u22ee, then <b>Install app</b> or <b>Add to Home screen</b>. iPhone (Safari): Share, then <b>Add to Home Screen</b>.</p></div>'+
-    '<button class="btn quiet" type="button" data-sact="signout">Sign out</button>';
+/* ---------- settings (the Account sheet): same layout as Off The Map's settings ----------
+   A bottom sheet: drag the handle up for full screen, down to close. Shortcuts first, then display, this device and account. */
+function claudeLinks(){var L=S.settings&&S.settings.claudeLinks;return Array.isArray(L)?L:[];}
+function driveRoot(){return (S.settings&&S.settings.drive&&S.settings.drive.root)||'';}
+var DRIVE_ACCOUNT='contact@ramediapro.co'; /* the production company's Google Drive */
+function driveUrl(u){if(!u)return '';try{var x=new URL(u);if(/(^|\.)google\.com$/.test(x.hostname))x.searchParams.set('authuser',DRIVE_ACCOUNT);return x.href;}catch(e){return u;}}
+function okUrl(u){return /^https:\/\/\S+$/i.test(u||'');}
+function setGroup(label,body){return '<p class="setlabel">'+esc(label)+'</p><div class="list">'+body+'</div>';}
+function linkRow(href,title,sub,thumb,tip,del){
+  return '<div class="setlink"><a class="item" href="'+esc(href)+'" target="_blank" rel="noopener" data-tip="'+esc(tip)+'"><span class="thumb" style="background:var(--sand);color:var(--ink);font-size:14px">'+thumb+'</span><span class="grow" style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:600">'+esc(title)+'</span><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(sub)+'</span></span></a>'+
+    (del?'<button class="iconbtn" type="button" data-act="'+del[0]+'" data-k="'+esc(del[1])+'" aria-label="Remove '+esc(title)+'" data-tip="Remove this link" style="border:0;background:transparent">'+svg('M6 6l12 12M18 6L6 18')+'</button>':'')+'</div>';
 }
-function openSheet(kind,ctx){S.ui.sheet={kind:kind,ctx:ctx||{}};renderSheet();var f=document.querySelector('#sheet input,#sheet select');if(f)f.focus();}
+function sheetAccount(){
+  var em=S.session&&S.session.user?S.session.user.email:'',n=S.outbox.length,CL=claudeLinks(),dr=driveRoot(),add=S.ui.addLink||'';
+  var chats=CL.map(function(l,i){return linkRow(l.url,l.name||'Claude chat',l.note||'Claude chat','C','Open in Claude',['dellink',String(i)]);}).join('')+
+    (add==='claude'?'<div class="pad stack" style="gap:8px"><input class="setin" id="cl-name" placeholder="Name, for example SailorBloodMo0n project" aria-label="Chat name"><input class="setin" id="cl-url" type="url" placeholder="https://claude.ai/…" aria-label="Chat link"><div class="row" style="gap:8px"><button class="btn sm" type="button" data-act="savelink">Add</button><button class="linkbtn" type="button" data-act="addlink" data-k="">Cancel</button></div></div>'
+      :'<button class="item" type="button" data-act="addlink" data-k="claude" data-tip="Save a Claude chat or project link here"><span class="thumb" style="background:transparent;color:var(--accent-fg);box-shadow:inset 0 0 0 1.5px rgba(var(--line-rgb),.25)">+</span><span style="font-weight:600;color:var(--accent-fg)">Add a Claude chat</span></button>');
+  var driveRow=dr?linkRow(driveUrl(dr),'Google Drive folder','Opens in '+DRIVE_ACCOUNT,'D','Open in Google Drive',['deldrive','']):
+    (add==='drive'?'<div class="pad stack" style="gap:8px"><input class="setin" id="dr-url" type="url" placeholder="https://drive.google.com/drive/folders/…" aria-label="Drive folder link"><div class="row" style="gap:8px"><button class="btn sm" type="button" data-act="savedrive">Save</button><button class="linkbtn" type="button" data-act="addlink" data-k="">Cancel</button></div></div>'
+      :'<button class="item" type="button" data-act="addlink" data-k="drive" data-tip="Save the channel’s Google Drive folder here"><span class="thumb" style="background:transparent;color:var(--accent-fg);box-shadow:inset 0 0 0 1.5px rgba(var(--line-rgb),.25)">+</span><span style="font-weight:600;color:var(--accent-fg)">Add the Google Drive folder</span></button>');
+  var display='<div class="pad between" style="align-items:center;gap:10px;flex-wrap:wrap"><span style="font-weight:600">Appearance</span><span class="chips"><button class="chip" type="button" data-act="settheme" data-k="light" aria-pressed="'+(theme()==='light')+'">Light</button><button class="chip" type="button" data-act="settheme" data-k="dark" aria-pressed="'+(theme()==='dark')+'">Dark</button></span></div>'+
+    (window.RALinks?'<div class="pad stack" style="gap:10px"><span style="font-weight:600">Open links</span>'+RALinks.rows().map(function(x){return '<div class="between" style="align-items:center;flex-wrap:wrap;gap:8px"><span>'+x.label+'</span><span class="chips">'+x.opts.map(function(o){return '<button class="chip" type="button" data-act="setlinks" data-k="'+o[0]+'" aria-pressed="'+(x.cur===o[0])+'">'+o[1]+'</button>';}).join('')+'</span></div>';}).join('')+'<span class="small">'+RALinks.help+'</span></div>':'');
+  var device='<div class="pad between"><span style="font-weight:600">Saved to the cloud</span><span class="small">'+(n?n+' change'+(n>1?'s':'')+' waiting':'Everything is saved')+'</span></div>'+
+    '<div class="pad stack" style="gap:4px"><span style="font-weight:600">Install the app</span><span class="small">Android (Chrome): menu ⋮, then <b>Install app</b>. iPhone (Safari): Share, then <b>Add to Home Screen</b>.</span></div>';
+  var account='<div class="pad stack" style="gap:2px"><span style="font-weight:600">Signed in as</span><span class="small">'+esc(em)+'</span></div>'+
+    '<a class="item" href="'+RA_HOME+'#settings" data-tip="Passwords and accounts are managed in the R&amp;A hub"><span class="grow" style="font-weight:600">Password and accounts</span><span class="small">In the R&amp;A hub</span>'+svg(CHEV)+'</a>'+
+    '<button class="item" type="button" data-sact="signout" style="color:var(--accent-fg);font-weight:600">Sign out</button>';
+  return setGroup('Shortcuts',chats+driveRow)+setGroup('Display',display)+setGroup('This device',device)+setGroup('Account',account);
+}
+var setDragBound=null;
+function bindSetDrag(sh){
+  if(!sh||sh===setDragBound)return;setDragBound=sh;
+  function start(e){
+    if(e.button>0||e.target.closest('button,a,input,select,textarea'))return;
+    var y0=e.clientY,h0=sh.getBoundingClientRect().height,vh=window.innerHeight,moved=false,onHandle=!!e.target.closest('.sethandle');
+    e.preventDefault();sh.classList.add('dragging');
+    function mv(ev){var dy=ev.clientY-y0;if(Math.abs(dy)>5)moved=true;if(!moved)return;var h=Math.max(60,Math.min(vh,h0-dy));sh.style.height=h+'px';sh.style.borderRadius=h>=vh-1?'0':'';}
+    function up(ev){
+      window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+      var h=sh.getBoundingClientRect().height;sh.classList.remove('dragging');sh.style.height='';sh.style.borderRadius='';
+      if(ev&&ev.type==='pointercancel'&&!moved)return;
+      if(!moved){if(onHandle){S.ui.setFull=!S.ui.setFull;sh.classList.toggle('full',!!S.ui.setFull);}return;}
+      var half=vh*0.72;
+      if(h>half+(vh-half)/2)S.ui.setFull=true;else if(h<half*0.65){S.ui.setFull=false;closeSheet();return;}else S.ui.setFull=false;
+      sh.classList.toggle('full',!!S.ui.setFull);
+    }
+    window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+  }
+  sh.querySelector('.sethandle').addEventListener('pointerdown',start);
+  sh.querySelector('.sethead').addEventListener('pointerdown',start);
+}
+function openSheet(kind,ctx){S.ui.sheet={kind:kind,ctx:ctx||{}};if(kind==='account')S.ui.addLink='';renderSheet();if(kind==='account')return;var f=document.querySelector('#sheet input,#sheet select');if(f)f.focus();}
 function closeSheet(){S.ui.sheet=null;renderSheet();}
 function renderSheet(){
   var el=document.getElementById('sheet'),s=S.ui.sheet;if(!s){el.innerHTML='';return;}
@@ -888,9 +910,17 @@ function renderSheet(){
   else if(s.kind==='editshort')inner=sheetEditShort(S.shorts[s.ctx.id]);
   else if(s.kind==='greenlight')inner=sheetGreenlight(S.ideas[s.ctx.id]);
   else if(s.kind==='review')inner=sheetReview(s.ctx.day);
-  else if(s.kind==='account')inner=sheetAccount();
+  else if(s.kind==='account'){
+    var old=el.querySelector('.setsheet .setbody'),keep=old?old.scrollTop:0,fresh=!old;
+    el.innerHTML='<div class="scrim setscrim" data-act="scrim"><div class="sheet setsheet'+(fresh?' enter':'')+(S.ui.setFull?' full':'')+'" role="dialog" aria-modal="true" aria-labelledby="set-t"><div class="sethandle" data-tip="Drag up for full screen, down to close. Tap to switch."><div class="grab"></div></div>'+
+      '<div class="sethead"><button class="linkbtn setnav" type="button" data-act="close">Close</button><h2 id="set-t">Settings</h2><a class="tb-logo" href="'+RA_HOME+'" aria-label="R&amp;A home" title="Back to the R&amp;A hub"><i aria-hidden="true"></i></a></div>'+
+      '<div class="setbody">'+sheetAccount()+'</div></div></div>';
+    var sh=el.querySelector('.setsheet');sh.addEventListener('animationend',function(){sh.classList.remove('enter');},{once:true});el.querySelector('.setbody').scrollTop=keep;bindSetDrag(sh);applyTips(el);
+    return;
+  }
   else if(s.kind==='shortview'){var sv=S.shorts[s.ctx.id];inner='<div class="between" style="align-items:center"><button class="linkbtn" type="button" data-act="close">Close</button><span></span></div>'+(sv?shortDetail(sv):'<div class="empty">This short was deleted.</div>');}
   el.innerHTML='<div class="scrim" data-act="scrim"><form class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(s.kind)+'" data-form="'+esc(s.kind)+'">'+inner+'</form></div>';
+  applyTips(el);
 }
 function submitSheet(form){
   var s=S.ui.sheet,fd=new FormData(form),g=function(k){var v=fd.get(k);return v==null?'':String(v).trim();};
@@ -910,18 +940,107 @@ function submitSheet(form){
 
 /* ---------- render ---------- */
 function render(){
-  var el=document.getElementById('view'),need=S.dbState!=='signedout'&&mustChange(),gate=need||S.dbState==='signedout'||S.dbState==='denied'||(S.dbState==='error'&&!sb&&!S.cachedAt);
+  var el=document.getElementById('view'),gate=S.dbState==='signedout'||S.dbState==='denied'||(S.dbState==='error'&&!sb&&!S.cachedAt);
   document.body.classList.toggle('gate',gate);
-  if(gate){document.getElementById('nav').innerHTML='';document.getElementById('topbar').innerHTML='';var html=need?viewNewPassword():S.dbState==='denied'?viewDenied():viewSignIn();if(el.getAttribute('data-gate')!==html){el.innerHTML=html;el.setAttribute('data-gate',html);}return;}
+  if(gate){document.getElementById('nav').innerHTML='';document.getElementById('topbar').innerHTML='';var html=S.dbState==='denied'?viewDenied():viewSignIn();if(el.getAttribute('data-gate')!==html){el.innerHTML=html;el.setAttribute('data-gate',html);}return;}
   el.removeAttribute('data-gate');
   build();
   var r=route(),h;
   renderNav(r.v);TB.eb='';
   if(r.v==='today')h=viewToday();else if(r.v==='month')h=viewMonth();else if(r.v==='videos')h=viewVideos();else if(r.v==='video')h=viewVideo(r.id);else if(r.v==='shorts')h=viewShorts();else h=viewIdeas();
   var y=el.scrollTop;el.innerHTML=h;el.scrollTop=y;
+  var ws=el.querySelector('.weekscroll'),wc=ws&&ws.querySelector('.wk.cur');if(wc)ws.scrollLeft=wc.offsetLeft;
   var tb=document.getElementById('topbar');if(tb){var th=topbarHtml(r);if(tb.getAttribute('data-h')!==th){tb.innerHTML=th;tb.setAttribute('data-h',th);}tb.classList.toggle('scrolled',el.scrollTop>4);}
   if(S.ui.sheet&&(S.ui.sheet.kind==='review'||S.ui.sheet.kind==='shortview'))renderSheet();
+  applyTips(document);
 }
+
+/* ---------- day and month changes: only the content below the Day/Calendar buttons slides ----------
+   Ported from Off The Map. The page follows your finger; the next or previous day (or month) slides in beside it. */
+function setDay(d){S.ui.day=d===today()?null:d;}
+function dayMut(n){return function(){setDay(addD(S.ui.day||today(),n));};}
+function monthMut(n){return function(){S.ui.month=shiftM(S.ui.month||relMonth(S.ui.day||today()),n);S.ui.calSel=null;};}
+function pageMut(n){return route().v==='month'?monthMut(n):dayMut(n);}
+function reduceMotion(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
+var PG={busy:false,peek:null,dir:0};
+function pageHtml(mut){
+  var keep={day:S.ui.day,month:S.ui.month,calSel:S.ui.calSel}; mut();
+  var html=route().v==='month'?viewMonth():viewToday();
+  S.ui.day=keep.day; S.ui.month=keep.month; S.ui.calSel=keep.calSel; return html;
+}
+function curBody(){return document.querySelector('#view .pagebody');}
+function markStrip(d){document.querySelectorAll('#view .weekscroll .day').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-k')===d));});}
+function settleScroll(){var v=document.getElementById('view'),b=curBody();if(!b){v.scrollTop=0;return;}var top=Math.max(0,b.offsetTop-8);if(v.scrollTop>top)v.scrollTop=top;}
+function placePeek(html){
+  var p=document.createElement('div');p.className='peek';p.setAttribute('aria-hidden','true');
+  var cur=curBody(),tmp=document.createElement('div');tmp.innerHTML=html;var nb=tmp.querySelector('.pagebody');
+  if(cur&&nb){p.innerHTML=nb.innerHTML;p.style.top=cur.offsetTop+'px';p.style.left=cur.offsetLeft+'px';p.style.width=cur.offsetWidth+'px';cur.parentNode.appendChild(p);}
+  return p;
+}
+function makePeek(dir){if(PG.peek&&PG.dir===dir)return PG.peek;if(PG.peek)PG.peek.remove();PG.peek=placePeek(pageHtml(pageMut(dir)));PG.dir=dir;return PG.peek;}
+function setX(x,anim){
+  var w=curBody(),p=PG.peek,W=document.getElementById('view').clientWidth,tr=anim?'transform .24s cubic-bezier(.2,.8,.2,1)':'none';
+  if(w){w.style.transition=tr;w.style.transform='translate3d('+x+'px,0,0)';}
+  if(p){p.style.transition=tr;p.style.transform='translate3d('+(x+(PG.dir>0?W:-W))+'px,0,0)';}
+}
+function clearPeek(){if(PG.peek)PG.peek.remove();PG.peek=null;PG.dir=0;var w=curBody();if(w){w.style.transition='';w.style.transform='';}}
+function finishPage(dir){
+  var W=document.getElementById('view').clientWidth;
+  if(route().v==='today')markStrip(addD(S.ui.day||today(),dir));
+  if(reduceMotion()||!curBody()){clearPeek();pageMut(dir)();render();settleScroll();return;}
+  PG.busy=true;var fresh=!(PG.peek&&PG.dir===dir);makePeek(dir);if(fresh)setX(0,false);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){setX(dir>0?-W:W,true);});});
+  var done=false;function end(){if(done)return;done=true;PG.busy=false;var m=pageMut(dir);clearPeek();m();render();settleScroll();}
+  PG.peek.addEventListener('transitionend',end,{once:true});setTimeout(end,320);
+}
+function cancelPage(){
+  if(!PG.peek){clearPeek();return;}
+  PG.busy=true;setX(0,true);
+  var done=false;function end(){if(done)return;done=true;PG.busy=false;clearPeek();}
+  PG.peek.addEventListener('transitionend',end,{once:true});setTimeout(end,320);
+}
+function shiftDay(n){if(PG.busy)return;finishPage(n>0?1:-1);}
+function shiftMonth(n){if(PG.busy)return;finishPage(n>0?1:-1);}
+function jumpToDay(d){
+  var cur=S.ui.day||today();if(d===cur||PG.busy)return;
+  markStrip(d);
+  if(reduceMotion()||!curBody()){setDay(d);render();settleScroll();return;}
+  var dir=d>cur?1:-1,W=document.getElementById('view').clientWidth;
+  PG.busy=true;if(PG.peek)PG.peek.remove();
+  PG.peek=placePeek(pageHtml(function(){setDay(d);}));PG.dir=dir;setX(0,false);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){setX(dir>0?-W:W,true);});});
+  var done=false;function end(){if(done)return;done=true;PG.busy=false;clearPeek();setDay(d);render();settleScroll();}
+  PG.peek.addEventListener('transitionend',end,{once:true});setTimeout(end,320);
+}
+(function(){
+  var sw=null,viewEl=document.getElementById('view');
+  viewEl.addEventListener('touchstart',function(e){
+    sw=null;var rv=route().v;if((rv!=='today'&&rv!=='month')||e.touches.length!==1||S.ui.sheet||PG.busy)return;
+    if(e.target.closest('.chips,.weekscroll,.seg,input,textarea,select'))return;
+    sw={x:e.touches[0].clientX,y:e.touches[0].clientY,lock:null,dx:0,lastX:e.touches[0].clientX,lastT:Date.now(),v:0};
+  },{passive:true});
+  viewEl.addEventListener('touchmove',function(e){
+    if(!sw||window.__lpFired)return;var t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;
+    if(sw.lock===null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;sw.lock=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';if(sw.lock==='x'&&window.hideTip)hideTip();}
+    if(sw.lock!=='x')return;
+    e.preventDefault();
+    var now=Date.now();sw.v=(t.clientX-sw.lastX)/Math.max(1,now-sw.lastT);sw.lastX=t.clientX;sw.lastT=now;
+    sw.dx=dx;if(dx===0||!curBody())return;
+    makePeek(dx<0?1:-1);setX(dx,false);
+  },{passive:false});
+  function swEnd(){
+    if(!sw)return;var st=sw;sw=null;if(st.lock!=='x')return;
+    var W=viewEl.clientWidth,dir=st.dx<0?1:-1,fling=Math.abs(st.v)>0.45&&(st.v<0?1:-1)===dir;
+    if(Math.abs(st.dx)>W*0.28||fling){
+      if(route().v==='today')markStrip(addD(S.ui.day||today(),dir));
+      PG.busy=true;makePeek(dir);setX(dir>0?-W:W,true);
+      var done=false;function end(){if(done)return;done=true;PG.busy=false;var m=pageMut(dir);clearPeek();m();render();settleScroll();}
+      PG.peek.addEventListener('transitionend',end,{once:true});setTimeout(end,320);
+    }else cancelPage();
+  }
+  viewEl.addEventListener('touchend',swEnd,{passive:true});
+  viewEl.addEventListener('touchcancel',function(){if(sw&&sw.lock==='x'){sw=null;cancelPage();}else sw=null;},{passive:true});
+})();
 
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
@@ -933,11 +1052,12 @@ document.addEventListener('click',function(e){
   if(a==='addtype'){var c=S.ui.sheet.ctx;c.type=k;renderSheet();return;}
   if(a==='toggle'){toggleKey(k);return;}
   if(a==='deltask'){remove('tasks/'+id,'Task deleted');return;}
-  if(a==='setday'){S.ui.day=k;render();return;}
-  if(a==='shiftday'){S.ui.day=addD(S.ui.day||today(),+k);render();return;}
+  if(a==='setday'){if(route().v==='today')jumpToDay(k);else{setDay(k);render();}return;}
+  if(a==='shiftday'){shiftDay(+k);return;}
+  if(a==='go'){location.hash='#'+k;return;}
   if(a==='theme'){try{localStorage.setItem('sbm-theme',theme()==='dark'?'light':'dark');}catch(err){}applyTheme();render();return;}
   if(a==='gomonth'){S.ui.month=k;S.ui.calSel=null;return;}
-  if(a==='calmonth'){S.ui.month=shiftM(S.ui.month||relMonth(S.ui.day||today()),+k);S.ui.calSel=null;render();return;}
+  if(a==='calmonth'){shiftMonth(+k);return;}
   if(a==='calsel'){S.ui.calSel=k;render();return;}
   if(a==='openday'){S.ui.day=k;location.hash='#today';return;}
   if(a==='vidshow'){S.ui.vidShow=k;render();return;}
@@ -969,8 +1089,12 @@ document.addEventListener('click',function(e){
   if(a==='review'){openSheet('review',{day:k});return;}
   if(a==='account'){openSheet('account');return;}
   if(a==='setlinks'){if(window.RALinks)RALinks.set(k);renderSheet();return;}
+  if(a==='addlink'){S.ui.addLink=k||'';renderSheet();var fi=document.getElementById(k==='drive'?'dr-url':'cl-name');if(fi)fi.focus();return;}
+  if(a==='savelink'){var nm=((document.getElementById('cl-name')||{}).value||'').trim(),u=((document.getElementById('cl-url')||{}).value||'').trim();if(!okUrl(u)){toast('Paste the full link, starting with https://');return;}var L=claudeLinks().concat([{id:'c'+Date.now().toString(36),name:nm||'Claude chat',url:u}]);S.settings=Object.assign({},S.settings||{},{claudeLinks:L});S.ui.addLink='';write('config/settings',{claudeLinks:L},'Chat link saved');renderSheet();return;}
+  if(a==='dellink'){var L2=claudeLinks().slice();L2.splice(+k,1);S.settings=Object.assign({},S.settings||{},{claudeLinks:L2});write('config/settings',{claudeLinks:L2},'Link removed');renderSheet();return;}
+  if(a==='savedrive'){var du=((document.getElementById('dr-url')||{}).value||'').trim();if(!okUrl(du)){toast('Paste the full folder link, starting with https://');return;}S.ui.addLink='';write('config/settings',{drive:{root:du}},'Drive folder saved');renderSheet();return;}
+  if(a==='deldrive'){write('config/settings',{drive:{root:''}},'Drive folder removed');renderSheet();return;}
   if(a==='settheme'){lsSet('sbm-theme',k);applyTheme();renderSheet();render();return;}
-  if(a==='setpw'){setPassword((document.getElementById('pw-new')||{}).value||'');return;}
   if(a==='revitem'){var dd=t.getAttribute('data-day'),cur=S.checks[dd+'_review']||{},it=Object.assign({},cur.items||{});it[k]=!it[k];var all=REVIEW.every(function(r){return it[r[0]];});put('checks/'+dd+'_review',{items:it,done:all});return;}
 });
 document.addEventListener('submit',function(e){
@@ -979,8 +1103,46 @@ document.addEventListener('submit',function(e){
   if(kind==='shot'){var id=f.getAttribute('data-id'),v=S.videos[id],t=String(new FormData(f).get('t')||'').trim();if(!t)return;write('videos/'+id,{shots:(v.shots||[]).concat([{t:t,done:false}])});return;}
   submitSheet(f);
 });
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.ui.sheet)closeSheet();});
-document.getElementById('view').addEventListener('scroll',function(){var tb=document.getElementById('topbar');if(tb)tb.classList.toggle('scrolled',this.scrollTop>4);},{passive:true});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&S.ui.sheet){closeSheet();return;}
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!S.ui.sheet&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){var v=route().v;if(v==='today')shiftDay(e.key==='ArrowRight'?1:-1);else if(v==='month')shiftMonth(e.key==='ArrowRight'?1:-1);}
+});
+document.getElementById('view').addEventListener('scroll',function(){hideTip();var tb=document.getElementById('topbar');if(tb)tb.classList.toggle('scrolled',this.scrollTop>4);},{passive:true});
+
+/* descriptions on hover, long-press and keyboard focus (same as Off The Map) */
+function applyTips(root){
+  root.querySelectorAll('button,a,[role="switch"]').forEach(function(el){
+    if(el.hasAttribute('data-tip'))return;
+    var t=el.getAttribute('aria-label')||el.getAttribute('title')||(el.textContent||'').trim().replace(/\s+/g,' ');
+    if(t)el.setAttribute('data-tip',t.length>90?t.slice(0,88)+'…':t);
+  });
+}
+var tipEl=document.getElementById('tip'),hoverT=null,lpT=null,sx=0,sy=0;window.__lpFired=false;
+function tipTarget(n){if(n&&n.closest&&n.closest('input,textarea,select,[contenteditable]'))return null;return n&&n.closest?n.closest('[data-tip]'):null;}
+function showTip(el){
+  var t=el.getAttribute('data-tip');if(!t||!document.body.contains(el))return;
+  tipEl.textContent=t;tipEl.hidden=false;
+  var r=el.getBoundingClientRect(),w=tipEl.offsetWidth,h=tipEl.offsetHeight,vw=document.documentElement.clientWidth;
+  var x=Math.min(Math.max(8,r.left+r.width/2-w/2),vw-w-8),y=r.top-h-8;if(y<8)y=r.bottom+8;
+  tipEl.style.left=x+'px';tipEl.style.top=y+'px';
+}
+function hideTip(){clearTimeout(hoverT);if(tipEl)tipEl.hidden=true;}
+window.hideTip=hideTip;
+document.addEventListener('pointerover',function(e){if(e.pointerType!=='mouse')return;var el=tipTarget(e.target);clearTimeout(hoverT);if(!el){hideTip();return;}hoverT=setTimeout(function(){showTip(el);},350);});
+document.addEventListener('pointerout',function(e){if(e.pointerType!=='mouse')return;var el=tipTarget(e.target);if(el&&!el.contains(e.relatedTarget))hideTip();});
+document.addEventListener('pointerdown',function(e){
+  hideTip();if(e.pointerType==='mouse')return;
+  window.__lpFired=false;sx=e.clientX;sy=e.clientY;clearTimeout(lpT);
+  var el=tipTarget(e.target);if(!el||el.closest('.sethandle,.sethead'))return;
+  lpT=setTimeout(function(){lpT=null;window.__lpFired=true;showTip(el);try{if(navigator.vibrate)navigator.vibrate(8);}catch(_){}},480);
+},true);
+document.addEventListener('pointermove',function(e){if(lpT&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)){clearTimeout(lpT);lpT=null;}},true);
+document.addEventListener('pointerup',function(){clearTimeout(lpT);lpT=null;if(window.__lpFired)setTimeout(hideTip,1800);},true);
+document.addEventListener('pointercancel',function(){clearTimeout(lpT);lpT=null;},true);
+document.addEventListener('click',function(e){if(window.__lpFired){e.preventDefault();e.stopPropagation();window.__lpFired=false;}},true);
+document.addEventListener('contextmenu',function(e){if(tipTarget(e.target))e.preventDefault();});
+document.addEventListener('focusin',function(e){var el=tipTarget(e.target);if(!el)return;var fv=false;try{fv=el.matches(':focus-visible');}catch(_){}if(fv)showTip(el);});
+document.addEventListener('focusout',hideTip);
 window.addEventListener('hashchange',function(){if(S.ui.sheet&&S.ui.sheet.kind!=='review')closeSheet();var r=route();if(r.v==='video'){S.ui.vidSel=r.id;}document.getElementById('view').scrollTop=0;render();});
 var mq=window.matchMedia('(min-width:600px)');if(mq.addEventListener)mq.addEventListener('change',render);
 if(window.matchMedia){var tq=window.matchMedia('(prefers-color-scheme: dark)');if(tq.addEventListener)tq.addEventListener('change',function(){applyTheme();render();});}
