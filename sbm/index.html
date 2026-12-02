@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF5FA" id="theme-color">
 <meta name="description" content="Production planner for the SailorBloodMo0n channel.">
-<link rel="manifest" href="../manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -224,7 +224,11 @@ h3{margin:0;font-family:var(--f-display);font-weight:800;font-size:26px;line-hei
 .setsheet.full .setbody{max-width:760px;width:100%;margin:0 auto}
 .setlabel{margin:8px 4px 0;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .setbody .list>*+*{border-top:1px solid rgba(var(--line-rgb),.1)}
-.setlink{display:flex;align-items:center}.setlink .item{flex:1;min-width:0}
+.setlink{display:flex;align-items:center}
+.segrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.segrow>.grow{min-width:120px;display:flex;flex-direction:column}.segrow .seg{flex:1 1 220px}
+.sbm-ic{background:url(icons/icon-192.png) center/cover no-repeat}
+.setbody .item>svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.setbody .item .small{line-height:1.35}.setlink .item{flex:1;min-width:0}
 .setin{width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(var(--line-rgb),.25);background:var(--field);color:var(--ink)}
 .field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
 .field input,.field select,.field textarea{min-height:48px;width:100%;padding:0 14px;border-radius:12px;border:1px solid rgba(var(--line-rgb),.25);background:var(--field);color:var(--ink);font-size:15px;font-weight:400}
@@ -528,7 +532,7 @@ window.addEventListener('offline',function(){if(S.dbState==='ready'){S.dbState='
 /* ---------- sign-in ----------
    Signing in, passwords and first-time setup all happen in the R&A hub. Signed out, this app sends you there. */
 function signOut(){if(!sb)return;sb.auth.signOut().then(function(){try{localStorage.removeItem(CACHE_KEY);localStorage.removeItem(OUT_KEY);}catch(e){}S.outbox=[];COLS.forEach(function(k){S[k]={};});S.settings=null;S.session=null;S.dbState='signedout';if(chan){sb.removeChannel(chan);chan=null;}closeSheet();location.replace(RA_HOME+'#signin');});}
-function viewSignIn(){location.replace(RA_HOME+'#signin');return '<div class="wrap"><div class="empty">Opening sign-in…</div></div>';}
+function viewSignIn(){try{localStorage.setItem('ra-next',JSON.stringify({u:'sbm/',t:Date.now()}));}catch(e){}location.replace(RA_HOME+'#signin');return '<div class="wrap"><div class="empty">Opening sign-in…</div></div>';}
 function viewDenied(){var em=S.session&&S.session.user?S.session.user.email:'';return '<div class="wrap signin"><div class="sihead">'+LOGO+'<h1>No access yet</h1><p class="sub">'+esc(em)+' doesn’t have access to SailorBloodMo0n. An R&amp;A admin can add it in Settings → Accounts.</p></div><a class="btn" href="'+RA_HOME+'">Back to R&amp;A</a><button class="btn quiet" type="button" data-sact="signout">Sign out</button></div>';}
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-sact]');if(!b)return;var a=b.getAttribute('data-sact');
@@ -869,14 +873,29 @@ function sheetAccount(){
   var driveRow=dr?linkRow(driveUrl(dr),'Google Drive folder','Opens in '+DRIVE_ACCOUNT,'D','Open in Google Drive',['deldrive','']):
     (add==='drive'?'<div class="pad stack" style="gap:8px"><input class="setin" id="dr-url" type="url" placeholder="https://drive.google.com/drive/folders/…" aria-label="Drive folder link"><div class="row" style="gap:8px"><button class="btn sm" type="button" data-act="savedrive">Save</button><button class="linkbtn" type="button" data-act="addlink" data-k="">Cancel</button></div></div>'
       :'<button class="item" type="button" data-act="addlink" data-k="drive" data-tip="Save the channel’s Google Drive folder here"><span class="thumb" style="background:transparent;color:var(--accent-fg);box-shadow:inset 0 0 0 1.5px rgba(var(--line-rgb),.25)">+</span><span style="font-weight:600;color:var(--accent-fg)">Add the Google Drive folder</span></button>');
-  var display='<div class="pad between" style="align-items:center;gap:10px;flex-wrap:wrap"><span style="font-weight:600">Appearance</span><span class="chips"><button class="chip" type="button" data-act="settheme" data-k="light" aria-pressed="'+(theme()==='light')+'">Light</button><button class="chip" type="button" data-act="settheme" data-k="dark" aria-pressed="'+(theme()==='dark')+'">Dark</button></span></div>'+
-    (window.RALinks?'<div class="pad stack" style="gap:10px"><span style="font-weight:600">Open links</span>'+RALinks.rows().map(function(x){return '<div class="between" style="align-items:center;flex-wrap:wrap;gap:8px"><span>'+x.label+'</span><span class="chips">'+x.opts.map(function(o){return '<button class="chip" type="button" data-act="setlinks" data-k="'+o[0]+'" aria-pressed="'+(x.cur===o[0])+'">'+o[1]+'</button>';}).join('')+'</span></div>';}).join('')+'<span class="small">'+RALinks.help+'</span></div>':'');
-  var device='<div class="pad between"><span style="font-weight:600">Saved to the cloud</span><span class="small">'+(n?n+' change'+(n>1?'s':'')+' waiting':'Everything is saved')+'</span></div>'+
-    '<div class="pad stack" style="gap:4px"><span style="font-weight:600">Install the app</span><span class="small">Android (Chrome): menu ⋮, then <b>Install app</b>. iPhone (Safari): Share, then <b>Add to Home Screen</b>.</span></div>';
-  var account='<div class="pad stack" style="gap:2px"><span style="font-weight:600">Signed in as</span><span class="small">'+esc(em)+'</span></div>'+
+  var display=segRow('Appearance','','settheme',theme(),[['light','Light'],['dark','Dark']])+
+    (window.RALinks?RALinks.rows().map(function(x){return segRow(RALinks.mobile?'Open other links':x.label,'','setlinks',x.cur,x.opts);}).join('')+'<div class="pad"><span class="small">'+RALinks.help+'</span></div>':'');
+  var inst=installRow();
+  var account=inst+'<div class="pad stack" style="gap:2px"><span style="font-weight:600">Signed in as</span><span class="small">'+esc(em)+'</span></div>'+
     '<a class="item" href="'+RA_HOME+'#settings" data-tip="Passwords and accounts are managed in the R&amp;A hub"><span class="grow" style="font-weight:600">Password and accounts</span><span class="small">In the R&amp;A hub</span>'+svg(CHEV)+'</a>'+
     '<button class="item" type="button" data-sact="signout" style="color:var(--accent-fg);font-weight:600">Sign out</button>';
-  return setGroup('Shortcuts',chats+driveRow)+setGroup('Display',display)+setGroup('This device',device)+setGroup('Account',account);
+  return setGroup('Shortcuts',chats+driveRow)+setGroup('Display',display)+setGroup('Account',account);
+}
+function segRow(title,sub,act,cur,opts){
+  return '<div class="pad segrow"><span class="grow"><span style="font-weight:600">'+esc(title)+'</span>'+(sub?'<span class="small">'+sub+'</span>':'')+'</span><div class="seg" role="tablist" aria-label="'+esc(title)+'">'+opts.map(function(o){var v=o[0].indexOf(':')>0?o[0].split(':')[1]:o[0];return '<button type="button" role="tab" aria-selected="'+(cur===o[0])+'" data-act="'+act+'" data-k="'+o[0]+'" data-tip="'+esc(LINK_TIPS[v]||o[1])+'">'+esc(o[1])+'</button>';}).join('')+'</div></div>';
+}
+var LINK_TIPS={tab:'Open in a new browser tab',window:'Open in a window of its own',app:'Open in the app',copy:'Copy the link to paste into another browser',ask:'Choose each time',light:'Light theme',dark:'Dark theme'};
+/* Installing: SailorBloodMo0n installs as its own app (sbm/manifest.webmanifest) that opens straight to Today. */
+var installEvt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvt=e;if(S.ui.sheet&&S.ui.sheet.kind==='account')renderSheet();});
+window.addEventListener('appinstalled',function(){installEvt=null;toast('SailorBloodMo0n is installed');if(S.ui.sheet&&S.ui.sheet.kind==='account')renderSheet();});
+function installed(){try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;}catch(e){return false;}}
+function installRow(){
+  if(installed())return '';
+  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+  var how=ios?'In Safari, tap Share, then <b>Add to Home Screen</b>.':/Android/i.test(navigator.userAgent)?'In Chrome, tap the menu \u22ee, then <b>Install app</b> or <b>Add to Home screen</b>.':'In Chrome or Edge, click the install icon at the right end of the address bar.';
+  if(installEvt)return '<button class="item" type="button" data-act="install" data-tip="Add SailorBloodMo0n to your home screen as its own app. It opens straight to Today."><span class="thumb sbm-ic" aria-hidden="true"></span><span class="grow" style="display:flex;flex-direction:column"><span style="font-weight:600;color:var(--accent-fg)">Install SailorBloodMo0n</span><span class="small">Its own app icon that opens straight to Today</span></span>'+svg(CHEV)+'</button>';
+  return '<div class="item" style="cursor:default"><span class="thumb sbm-ic" aria-hidden="true"></span><span class="grow" style="display:flex;flex-direction:column"><span style="font-weight:600">Install SailorBloodMo0n</span><span class="small">'+how+' It opens straight to Today.</span></span></div>';
 }
 var setDragBound=null;
 function bindSetDrag(sh){
@@ -1089,6 +1108,7 @@ document.addEventListener('click',function(e){
   if(a==='review'){openSheet('review',{day:k});return;}
   if(a==='account'){openSheet('account');return;}
   if(a==='setlinks'){if(window.RALinks)RALinks.set(k);renderSheet();return;}
+  if(a==='install'){if(installEvt){var ev=installEvt;installEvt=null;ev.prompt();ev.userChoice.then(function(){renderSheet();},function(){});}return;}
   if(a==='addlink'){S.ui.addLink=k||'';renderSheet();var fi=document.getElementById(k==='drive'?'dr-url':'cl-name');if(fi)fi.focus();return;}
   if(a==='savelink'){var nm=((document.getElementById('cl-name')||{}).value||'').trim(),u=((document.getElementById('cl-url')||{}).value||'').trim();if(!okUrl(u)){toast('Paste the full link, starting with https://');return;}var L=claudeLinks().concat([{id:'c'+Date.now().toString(36),name:nm||'Claude chat',url:u}]);S.settings=Object.assign({},S.settings||{},{claudeLinks:L});S.ui.addLink='';write('config/settings',{claudeLinks:L},'Chat link saved');renderSheet();return;}
   if(a==='dellink'){var L2=claudeLinks().slice();L2.splice(+k,1);S.settings=Object.assign({},S.settings||{},{claudeLinks:L2});write('config/settings',{claudeLinks:L2},'Link removed');renderSheet();return;}

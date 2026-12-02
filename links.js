@@ -9,6 +9,8 @@
             Docs, Sheets or Slides app on Android. If the app isn't installed, the link opens in a tab.
    copy   : (computers) copies the link so it can be pasted into another browser (for example
             Zen). Browsers can't hand a link to a different browser without a helper installed.
+   On phones (since RA-1.25) Claude and Drive links always open in their apps (a tab if the app isn't
+   installed) and only "Other links" has a choice.
    ask    : an "Open with" list every time, with the choices above plus "Another app…" (the phone's
             or computer's share menu), and a box to remember the choice for that kind of link. */
 (function () {
@@ -47,7 +49,7 @@
     return false;
   }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-  function get(k) { var o = load(); if (!k) return o; var v = o[k] || 'tab'; return (MOBILE && v === 'window') ? 'tab' : v; }
+  function get(k) { var o = load(); if (!k) return o; if (MOBILE && (k === 'claude' || k === 'drive')) return 'app'; var v = o[k] || 'tab'; return (MOBILE && v === 'window') ? 'tab' : v; }
   /* set('claude:app') sets one kind; set('tab') sets every kind (older callers). */
   function set(v) {
     var o = load();
@@ -196,8 +198,8 @@
 
   window.RALinks = {
     get: get, set: set, mobile: MOBILE, open: function (url) { var u = new URL(url, location.href), k = kindOf(u), how = get(k); if (how === 'ask') ask(k, u); else go(how, k, u); },
-    rows: function () { return Object.keys(KINDS).map(function (k) { return { k: k, label: KINDS[k].label, cur: k + ':' + get(k), opts: options(k) }; }); },
-    help: MOBILE ? 'Tab: a browser tab. App: the Claude or Drive app (a tab if it isn’t installed). Ask: choose each time, including any other app. Only changes this device.'
+    rows: function () { return Object.keys(KINDS).filter(function (k) { return !MOBILE || k === 'other'; }).map(function (k) { return { k: k, label: KINDS[k].label, cur: k + ':' + get(k), opts: options(k) }; }); },
+    help: MOBILE ? 'Claude and Drive links open in the Claude and Drive apps (a browser tab if the app isn’t installed). For other links, Ask lets you choose each time, including any other app.'
       : 'Tab: a browser tab. Window: a window of its own. App: the Claude desktop app.' +
         ' Copy: copies the link so you can paste it into another browser, such as Zen.' +
         ' Ask: choose each time. Only changes this computer.'

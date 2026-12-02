@@ -218,6 +218,9 @@ async function loadMe(){
     if(c&&S.session&&S.session.user&&c.email===(S.session.user.email||'').toLowerCase()){S.me=c;S.state='ready';}else S.state='error';
   }
   if(location.hash==='#signin')history.replaceState(null,'','#home');
+  /* An app that sent you here to sign in (for example the installed SailorBloodMo0n app) gets you back. */
+  var nx=null;try{nx=JSON.parse(lsGet('ra-next','null'));localStorage.removeItem('ra-next');}catch(x){}
+  if(S.state==='ready'&&nx&&/^(otm|sbm)\/$/.test(nx.u||'')&&Date.now()-(nx.t||0)<36e5&&myApps().some(function(p){return p.href.indexOf(nx.u)>=0;})){location.replace(nx.u+'#today');return;}
   /* A client or guest with a single app goes straight into it. */
   var a=myApps();
   if(S.state==='ready'&&S.me.role!=='admin'&&a.length===1&&!sessionStorage.getItem('ra-stay')&&route().v==='home'){location.replace(a[0].href);return;}
