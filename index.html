@@ -22,7 +22,7 @@
 :root{
   --bg:#F3EFE6; --surface:#FFFDF8; --surface2:#EAE4D7; --ink:#17181C; --on-ink:#F3EFE6; --muted:#5F5A50;
   --line:rgba(23,24,28,.12); --line-strong:rgba(23,24,28,.26); --field:#FFFFFF;
-  --accent:#C2452D; --on-accent:#FFFFFF; --accent-fg:#A93A24; --accent-soft:#F6DDD4;
+  --accent:#4C7268; --on-accent:#FFFFFF; --accent-fg:#3E5750; --accent-soft:#DCE8E4; --danger:#A93A24; /* sage from the R&A logo */
   --info-bg:#E2E7EE; --info-fg:#24384F; --warn-bg:#F7E3C7; --warn-fg:#6B3B00; --good:#2F6B4A;
   --f-display:'Instrument Serif',Georgia,'Times New Roman',serif;
   --f-body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -32,12 +32,12 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#121316; --surface:#1B1D21; --surface2:#24262B; --ink:#EEEAE1; --on-ink:#121316; --muted:#A9A397;
   --line:rgba(238,234,225,.12); --line-strong:rgba(238,234,225,.26); --field:#1F2125;
-  --accent:#D9573C; --on-accent:#FFFFFF; --accent-fg:#F08C73; --accent-soft:#3A221C;
+  --accent:#7FA79C; --on-accent:#10201B; --accent-fg:#A4BFB7; --accent-soft:#1F2D29; --danger:#F08C73;
   --info-bg:#1E2833; --info-fg:#B9CBE0; --warn-bg:#3A2A14; --warn-fg:#F2C98C; --good:#7FC29B; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#121316; --surface:#1B1D21; --surface2:#24262B; --ink:#EEEAE1; --on-ink:#121316; --muted:#A9A397;
   --line:rgba(238,234,225,.12); --line-strong:rgba(238,234,225,.26); --field:#1F2125;
-  --accent:#D9573C; --on-accent:#FFFFFF; --accent-fg:#F08C73; --accent-soft:#3A221C;
+  --accent:#7FA79C; --on-accent:#10201B; --accent-fg:#A4BFB7; --accent-soft:#1F2D29; --danger:#F08C73;
   --info-bg:#1E2833; --info-fg:#B9CBE0; --warn-bg:#3A2A14; --warn-fg:#F2C98C; --good:#7FC29B; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
@@ -70,9 +70,11 @@ h3{font:600 15px var(--f-body);margin:0}
 .btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--accent);color:var(--on-accent);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:15px}
 .btn:disabled{opacity:.55;cursor:default}
 .btn.quiet{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong)}
-.btn.danger{background:transparent;color:var(--accent-fg);border:1px solid var(--accent)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
 .btn.sm{min-height:38px;padding:0 14px;font-size:14px}
 .linkbtn{background:none;border:0;padding:6px 4px;color:var(--accent-fg);font-weight:600;cursor:pointer;min-height:44px}
+.linkbtn.quiet{color:var(--muted);font-weight:500;opacity:.75;font-size:14px}
+.linkbtn.quiet:hover,.linkbtn.quiet:focus-visible{opacity:1;color:var(--accent-fg)}
 .group{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .group > * + *{border-top:1px solid var(--line)}
 .item{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;background:transparent;border:0;text-align:left;color:inherit;text-decoration:none;font-size:15px}
@@ -310,7 +312,7 @@ function viewSignIn(){
       '<label class="field">Password<span class="pwwrap"><input class="in" id="si-pw" type="password" autocomplete="current-password" required placeholder="Your password"><button class="iconbtn" type="button" data-a="pwshow" data-t="si-pw" aria-label="Show password" aria-pressed="false">'+svg('M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6','')+'</button></span></label>'+
       '<button class="btn" type="submit"'+(s.busy?' disabled':'')+'>'+(s.busy?'Signing in…':'Sign in')+'</button></form>'+
       '<div class="sidivider"><span>or</span></div><button class="btn quiet" type="button" data-a="mode-create">First time? Create your password</button>'+
-      '<button class="linkbtn" type="button" data-a="mode-code" style="align-self:center">Email me a sign-in code instead</button>';
+      '<button class="linkbtn quiet" type="button" data-a="mode-code" style="align-self:center">Email me a sign-in code instead</button>';
   }else if(mode==='create'){
     body='<p class="small" style="text-align:center;margin:0">For people on the R&amp;A account list who haven’t set a password yet.</p>'+
       '<form class="stack" data-form="create"><label class="field">Email<input class="in" id="si-email" type="email" autocomplete="username" inputmode="email" required placeholder="you@example.com" value="'+esc(s.email)+'"></label>'+
