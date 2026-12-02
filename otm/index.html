@@ -56,6 +56,9 @@ a{color:var(--link)}
 .main > .wrap{will-change:auto}
 .peek{position:absolute;left:0;right:0;pointer-events:none;background:var(--bg)}
 .peek > .wrap{margin-left:auto;margin-right:auto}
+.pagebody{display:flex;flex-direction:column;gap:18px;min-width:0}
+.wrap{position:relative}
+.peek.pagepeek{right:auto;background:transparent;display:flex;flex-direction:column;gap:18px}
 .wrap{padding-block:6px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px;max-width:1100px;margin:0 auto;box-sizing:border-box}
 
 /* app bar, floating dock and rail */
@@ -756,7 +759,7 @@ function viewToday(){
     (carried.length?'<p class="label" style="margin-top:6px">Carried over</p><div class="group">'+carried.map(function(t){return taskRow(t,true);}).join('')+'</div>':'')+'</section>';
   var up=nd?'<section aria-labelledby="un" style="display:flex;flex-direction:column;gap:10px"><h2 id="un">Up next</h2><button class="card" type="button" data-act="setday" data-k="'+nd+'" style="flex-direction:row;align-items:center;gap:14px;text-align:left;cursor:pointer;width:100%;font:inherit;color:inherit" data-tip="Open '+esc(fmt(nd))+' in the day view"><span class="daychip" style="flex-direction:column;background:var(--sky);color:var(--ink);line-height:1.1"><span>'+DOW[pd(nd).getDay()].toUpperCase()+'</span><span style="font-size:16px;font-weight:700">'+pd(nd).getDate()+'</span></span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-weight:600">'+(nextTrip?'Shoot: '+esc(nextTrip.name):esc(nextRole.name))+'</span><span class="small">'+(nextEp?esc(shortName(nextEp)):'No episode in this half yet')+(upcoming.length?' · '+upcoming.length+' tasks':'')+'</span></span>'+svg(CHEV)+'</button></section>':'';
   var backToday=isReal?'':'<button class="btn quiet sm" type="button" data-act="setday" data-k="'+today()+'" data-tip="Jump back to today">Today</button>';
-  return '<div class="wrap">'+weekStrip+todaySeg('day')+'<div class="dayhead"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><div class="eyebrow">'+esc(isReal?'Today · '+fmt(d):fmt(d))+'</div><h2 class="big" style="margin-top:4px">'+esc(title)+'</h2></div>'+backToday+'</div><div class="sub">'+esc(subl)+'</div></div>'+ticker(d)+statusBanner()+'<div class="cols"><div>'+left+'</div><div>'+onLine(d)+up+'</div></div></div>';
+  return '<div class="wrap">'+weekStrip+todaySeg('day')+'<div class="pagebody"><div class="dayhead"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><div class="eyebrow">'+esc(isReal?'Today · '+fmt(d):fmt(d))+'</div><h2 class="big" style="margin-top:4px">'+esc(title)+'</h2></div>'+backToday+'</div><div class="sub">'+esc(subl)+'</div></div>'+ticker(d)+statusBanner()+'<div class="cols"><div>'+left+'</div><div>'+onLine(d)+up+'</div></div></div></div>';
 }
 
 function onLine(d){
@@ -802,8 +805,8 @@ function viewCalendar(){
   var title=MON[first.getMonth()]+' '+first.getFullYear();
   var legend='<div class="legend">'+CAT_ORDER.map(function(k){return '<span><i class="sw'+(k==='shoot'?' sq':'')+(k==='release'?' rel':'')+'" style="background:var(--c-'+k+')"></i>'+CAT_NAME[k]+'</span>';}).join('')+'</div>';
   return '<div class="wrap"><div class="dayhead"><div class="row" style="justify-content:space-between;gap:4px"><div class="daynav"><button class="iconbtn" type="button" data-act="calmonth" data-k="-1" aria-label="Previous month" data-tip="Previous month. You can also swipe right.">'+svg('M15 5l-7 7 7 7','')+'</button><h2 class="big" style="min-width:150px;text-align:center">'+esc(title)+'</h2><button class="iconbtn" type="button" data-act="calmonth" data-k="1" aria-label="Next month" data-tip="Next month. You can also swipe left.">'+svg('M9 5l7 7-7 7','')+'</button></div><span class="row" style="gap:4px">'+(m.slice(0,7)!==real.slice(0,7)?'<button class="btn quiet sm" type="button" data-act="calmonth" data-k="0" data-tip="Jump back to this month">This month</button>':'')+'</span></div></div>'+
-    todaySeg('cal')+ticker(real)+statusBanner()+
-    '<div class="cols cal-cols"><div><div class="cal" role="group" aria-label="'+esc(title)+'">'+head+cells+'</div>'+legend+'</div><div><section style="display:flex;flex-direction:column;gap:8px"><h2>This month</h2>'+agendaHtml+'</section></div></div></div>';
+    todaySeg('cal')+'<div class="pagebody">'+ticker(real)+statusBanner()+
+    '<div class="cols cal-cols"><div><div class="cal" role="group" aria-label="'+esc(title)+'">'+head+cells+'</div>'+legend+'</div><div><section style="display:flex;flex-direction:column;gap:8px"><h2>This month</h2>'+agendaHtml+'</section></div></div></div></div>';
 }
 
 function viewRunway(){
@@ -1414,13 +1417,23 @@ function makePeek(dir){
   var main=document.getElementById('main');
   if(PG.peek&&PG.dir===dir)return PG.peek;
   if(PG.peek)PG.peek.remove();
-  var p=document.createElement('div'); p.className='peek'; p.setAttribute('aria-hidden','true');
-  p.innerHTML=pageHtml(pageMut(dir)); p.style.top=main.scrollTop+'px';
-  main.appendChild(p);
-  var ws=p.querySelector('.weekscroll'), wc=ws&&ws.querySelector('.wk.cur'); if(wc)ws.scrollLeft=wc.offsetLeft;
+  var p=placePeek(pageHtml(pageMut(dir)));
   PG.peek=p; PG.dir=dir; return p;
 }
-function curWrap(){return document.querySelector('#main > .wrap');}
+/* Highlight the chosen day in the week strip straight away, so the strip itself never has to move. */
+function markStrip(d){document.querySelectorAll('#main .weekscroll .day').forEach(function(b){var on=b.getAttribute('data-k')===d;b.classList.toggle('today',on);b.setAttribute('aria-pressed',String(on));});}
+/* After a new day or month slides in: keep the scroll position if the top of the content is still on screen, otherwise go to the top of the content (not of the page). */
+function settleScroll(){var main=document.getElementById('main'),b=document.querySelector('#main > .wrap > .pagebody');if(!b){main.scrollTop=0;return;}var top=Math.max(0,b.offsetTop-8);if(main.scrollTop>top)main.scrollTop=top;}
+function curWrap(){return document.querySelector('#main > .wrap > .pagebody')||document.querySelector('#main > .wrap');}
+/* The new day's (or month's) content, laid exactly over the current one. Only the part below the Day/Calendar buttons moves. */
+function placePeek(html){
+  var main=document.getElementById('main'), p=document.createElement('div'); p.className='peek'; p.setAttribute('aria-hidden','true');
+  var cur=document.querySelector('#main > .wrap > .pagebody'), tmp=document.createElement('div'); tmp.innerHTML=html;
+  var nb=cur&&tmp.querySelector('.pagebody');
+  if(nb){p.className='peek pagepeek';p.innerHTML=nb.innerHTML;p.style.top=cur.offsetTop+'px';p.style.left=cur.offsetLeft+'px';p.style.width=cur.offsetWidth+'px';cur.parentNode.appendChild(p);}
+  else{p.innerHTML=html;p.style.top=main.scrollTop+'px';main.appendChild(p);var ws=p.querySelector('.weekscroll'),wc=ws&&ws.querySelector('.wk.cur');if(wc)ws.scrollLeft=wc.offsetLeft;}
+  return p;
+}
 function setX(x,anim){
   var w=curWrap(), p=PG.peek, W=document.getElementById('main').clientWidth;
   var tr=anim?'transform .24s cubic-bezier(.2,.8,.2,1)':'none';
@@ -1430,10 +1443,11 @@ function setX(x,anim){
 function clearPeek(){if(PG.peek)PG.peek.remove();PG.peek=null;PG.dir=0;var w=curWrap();if(w){w.style.transition='';w.style.transform='';}}
 function finishPage(dir){
   var main=document.getElementById('main'), W=main.clientWidth;
-  if(reduceMotion()){clearPeek();pageMut(dir)();main.scrollTop=0;render();return;}
+  if(route().v==='today')markStrip(addD(S.ui.day||today(),dir));
+  if(reduceMotion()){clearPeek();pageMut(dir)();render();settleScroll();return;}
   PG.busy=true; var fresh=!(PG.peek&&PG.dir===dir); makePeek(dir); if(fresh)setX(0,false);
   requestAnimationFrame(function(){requestAnimationFrame(function(){setX(dir>0?-W:W,true);});});
-  var done=false;function end(){if(done)return;done=true;PG.busy=false;var m=pageMut(dir);clearPeek();m();main.scrollTop=0;render();}
+  var done=false;function end(){if(done)return;done=true;PG.busy=false;var m=pageMut(dir);clearPeek();m();render();settleScroll();}
   var p=PG.peek; p.addEventListener('transitionend',end,{once:true}); setTimeout(end,320);
 }
 function cancelPage(){
@@ -1446,15 +1460,14 @@ function shiftDay(n){if(PG.busy)return;finishPage(n>0?1:-1);}
 function shiftMonth(n){if(PG.busy)return;finishPage(n>0?1:-1);}
 function jumpToDay(d){
   var cur=S.ui.day||today(); if(d===cur||PG.busy)return;
-  if(reduceMotion()){setDay(d);render();return;}
+  markStrip(d);
+  if(reduceMotion()){setDay(d);render();settleScroll();return;}
   var dir=d>cur?1:-1, main=document.getElementById('main'), W=main.clientWidth;
   PG.busy=true; if(PG.peek)PG.peek.remove();
-  var p=document.createElement('div'); p.className='peek'; p.setAttribute('aria-hidden','true');
-  p.innerHTML=pageHtml(function(){setDay(d);}); p.style.top=main.scrollTop+'px'; main.appendChild(p);
-  var ws=p.querySelector('.weekscroll'), wc=ws&&ws.querySelector('.wk.cur'); if(wc)ws.scrollLeft=wc.offsetLeft;
+  var p=placePeek(pageHtml(function(){setDay(d);}));
   PG.peek=p; PG.dir=dir; setX(0,false);
   requestAnimationFrame(function(){requestAnimationFrame(function(){setX(dir>0?-W:W,true);});});
-  var done=false;function end(){if(done)return;done=true;PG.busy=false;clearPeek();setDay(d);render();}
+  var done=false;function end(){if(done)return;done=true;PG.busy=false;clearPeek();setDay(d);render();settleScroll();}
   p.addEventListener('transitionend',end,{once:true}); setTimeout(end,320);
 }
 var sw=null;
@@ -1604,7 +1617,7 @@ window.addEventListener('hashchange',function(ev){var was=parseRoute('#'+((ev&&e
   S.ui.epTab='overview';hideTip();render();var m=document.getElementById('main');if(m)m.scrollTop=0;});
 var lastWide=null;window.addEventListener('resize',function(){var w=wide();if(w!==lastWide){lastWide=w;render();}});
 lastWide=wide();
-var APP_VERSION='RA-1.20 · OTM 1.34';
+var APP_VERSION='RA-1.21 · OTM 1.35';
 S.ui.who=getWho();
 applyTheme();
 startScreen();
