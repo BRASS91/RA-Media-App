@@ -226,6 +226,13 @@ h3{margin:0;font-family:var(--f-display);font-weight:800;font-size:26px;line-hei
 .setbody .list>*+*{border-top:1px solid rgba(var(--line-rgb),.1)}
 .setlink{display:flex;align-items:center}
 .segrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.segrow>.grow{min-width:120px;display:flex;flex-direction:column}.segrow .seg{flex:1 1 220px}
+.fbtext{min-height:96px;padding:10px 12px;resize:vertical;font:inherit;line-height:1.4}
+.fbrow{display:flex;align-items:flex-start;gap:10px;padding:12px 14px}
+.fbk{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-top:1px}
+.fbk.i{background:var(--info-bg);color:var(--accent-fg)}.fbk.p{background:var(--warn-bg);color:var(--warn-fg)}
+.fbt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.fbst{flex:none;min-height:30px;padding:0 10px;border-radius:15px;border:0;cursor:pointer;font-size:12px;font-weight:600;background:var(--sand);color:var(--ink)}
+.fbst.new{background:var(--accent);color:var(--on-accent)}.fbst.done{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px rgba(var(--line-rgb),.25)}
 .sbm-ic{background:url(icons/icon-192.png) center/cover no-repeat}
 .setbody .item>svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
 .setbody .item .small{line-height:1.35}.setlink .item{flex:1;min-width:0}
@@ -417,7 +424,7 @@ function queueDays(d){var n=0;for(var i=0;i<14;i++){var x=addD(d,i);if(sett().sh
 /* ---------- data (Supabase) ---------- */
 var SB_URL='https://fbskjgluladhqocklyre.supabase.co', SB_KEY='sb_publishable_rJg33Y3FlK_3lCIPW1jQ8Q_VAjcEUXp';
 var RA_APP='sbm', RA_HOME='../';
-var COLS=['videos','shorts','ideas','stories','tasks','checks'], CACHE_KEY='ra-sbm-cache-v1', OUT_KEY='ra-sbm-outbox-v1', sb=null, chan=null, rT=null;
+var COLS=['videos','shorts','ideas','stories','tasks','checks','feedback'], CACHE_KEY='ra-sbm-cache-v1', OUT_KEY='ra-sbm-outbox-v1', sb=null, chan=null, rT=null;
 S.session=null; S.cachedAt=null; S.outbox=[]; S.saveErr=false;
 /* Changes are saved on the phone first (the outbox), then sent to Supabase in order and retried until they land. */
 function jm(a,b){if(!a||typeof a!=='object'||Array.isArray(a)||!b||typeof b!=='object'||Array.isArray(b))return b;var r=Object.assign({},a);Object.keys(b).forEach(function(k){r[k]=jm(r[k],b[k]);});return r;}
@@ -879,7 +886,7 @@ function sheetAccount(){
   var account=inst+'<div class="pad stack" style="gap:2px"><span style="font-weight:600">Signed in as</span><span class="small">'+esc(em)+'</span></div>'+
     '<a class="item" href="'+RA_HOME+'#settings" data-tip="Passwords and accounts are managed in the R&amp;A hub"><span class="grow" style="font-weight:600">Password and accounts</span><span class="small">In the R&amp;A hub</span>'+svg(CHEV)+'</a>'+
     '<button class="item" type="button" data-sact="signout" style="color:var(--accent-fg);font-weight:600">Sign out</button>';
-  return setGroup('Shortcuts',chats+driveRow)+setGroup('Display',display)+setGroup('Account',account);
+  return setGroup('Shortcuts',chats+driveRow)+feedbackGroup()+setGroup('Display',display)+setGroup('Account',account);
 }
 function segRow(title,sub,act,cur,opts){
   return '<div class="pad segrow"><span class="grow"><span style="font-weight:600">'+esc(title)+'</span>'+(sub?'<span class="small">'+sub+'</span>':'')+'</span><div class="seg" role="tablist" aria-label="'+esc(title)+'">'+opts.map(function(o){var v=o[0].indexOf(':')>0?o[0].split(':')[1]:o[0];return '<button type="button" role="tab" aria-selected="'+(cur===o[0])+'" data-act="'+act+'" data-k="'+o[0]+'" data-tip="'+esc(LINK_TIPS[v]||o[1])+'">'+esc(o[1])+'</button>';}).join('')+'</div></div>';
@@ -896,6 +903,22 @@ function installRow(){
   var how=ios?'In Safari, tap Share, then <b>Add to Home Screen</b>.':/Android/i.test(navigator.userAgent)?'In Chrome, tap the menu \u22ee, then <b>Install app</b> or <b>Add to Home screen</b>.':'In Chrome or Edge, click the install icon at the right end of the address bar.';
   if(installEvt)return '<button class="item" type="button" data-act="install" data-tip="Add SailorBloodMo0n to your home screen as its own app. It opens straight to Today."><span class="thumb sbm-ic" aria-hidden="true"></span><span class="grow" style="display:flex;flex-direction:column"><span style="font-weight:600;color:var(--accent-fg)">Install SailorBloodMo0n</span><span class="small">Its own app icon that opens straight to Today</span></span>'+svg(CHEV)+'</button>';
   return '<div class="item" style="cursor:default"><span class="thumb sbm-ic" aria-hidden="true"></span><span class="grow" style="display:flex;flex-direction:column"><span style="font-weight:600">Install SailorBloodMo0n</span><span class="small">'+how+' It opens straight to Today.</span></span></div>';
+}
+/* Feedback & ideas: Anna's notes for app changes, saved to records (app 'sbm', col 'feedback').
+   Rian reads them, and Claude reads them in the App Developer chat. Status: new, planned, done. */
+var FB_STATUS={new:'New',planned:'Planned',done:'Done'}, FB_NEXT={new:'planned',planned:'done',done:'new'};
+function fbList(){return vals(S.feedback||{}).sort(function(a,b){return (b.at||'').localeCompare(a.at||'');});}
+function feedbackGroup(){
+  var kind=S.ui.fbKind||'idea',all=fbList(),open=all.filter(function(f){return f.status!=='done';}),done=all.length-open.length,show=S.ui.fbDone?all:open;
+  var form='<div class="pad stack" style="gap:10px"><span class="small">Tell Rian what to change, fix or add. He sees everything you send here.</span>'+
+    '<div class="seg" role="tablist" aria-label="Kind of feedback"><button type="button" role="tab" aria-selected="'+(kind==='idea')+'" data-act="fbkind" data-k="idea" data-tip="A new feature or an improvement">Suggestion</button><button type="button" role="tab" aria-selected="'+(kind==='problem')+'" data-act="fbkind" data-k="problem" data-tip="Something isn’t working or looks wrong">Problem</button></div>'+
+    '<textarea class="setin fbtext" id="fb-text" rows="4" placeholder="'+(kind==='problem'?'What went wrong? What were you doing when it happened?':'What would make the app better for you?')+'" aria-label="Your feedback">'+esc(S.ui.fbDraft||'')+'</textarea>'+
+    '<div class="row" style="justify-content:flex-end"><button class="btn sm" type="button" data-act="fbsend" data-tip="Send this to Rian">Send</button></div></div>';
+  var rows=show.map(function(f){var st=f.status||'new';
+    return '<div class="fbrow"><span class="fbk '+(f.kind==='problem'?'p':'i')+'" aria-hidden="true">'+(f.kind==='problem'?'!':'+')+'</span><span class="grow" style="min-width:0;display:flex;flex-direction:column;gap:2px"><span class="fbt">'+esc(f.text||'')+'</span><span class="small">'+esc((f.name||'').split(' ')[0]||'')+(f.at?' · '+esc(fmt(f.at.slice(0,10))):'')+(f.reply?' · <b>Rian:</b> '+esc(f.reply):'')+'</span></span>'+
+      '<button class="fbst '+st+'" type="button" data-act="fbstatus" data-k="'+esc(f.id)+'" data-tip="Tap to mark it '+FB_STATUS[FB_NEXT[st]]+'">'+FB_STATUS[st]+'</button></div>';}).join('');
+  var foot=done?'<button class="item" type="button" data-act="fbdone" style="justify-content:center"><span class="small" style="color:var(--accent-fg);font-weight:600">'+(S.ui.fbDone?'Hide finished':'Show '+done+' finished')+'</span></button>':'';
+  return setGroup('Feedback & ideas',form+rows+foot);
 }
 var setDragBound=null;
 function bindSetDrag(sh){
@@ -931,6 +954,7 @@ function renderSheet(){
   else if(s.kind==='review')inner=sheetReview(s.ctx.day);
   else if(s.kind==='account'){
     var old=el.querySelector('.setsheet .setbody'),keep=old?old.scrollTop:0,fresh=!old;
+    var fbt=el.querySelector('#fb-text');if(fbt)S.ui.fbDraft=fbt.value;
     el.innerHTML='<div class="scrim setscrim" data-act="scrim"><div class="sheet setsheet'+(fresh?' enter':'')+(S.ui.setFull?' full':'')+'" role="dialog" aria-modal="true" aria-labelledby="set-t"><div class="sethandle" data-tip="Drag up for full screen, down to close. Tap to switch."><div class="grab"></div></div>'+
       '<div class="sethead"><button class="linkbtn setnav" type="button" data-act="close">Close</button><h2 id="set-t">Settings</h2><a class="tb-logo" href="'+RA_HOME+'" aria-label="R&amp;A home" title="Back to the R&amp;A hub"><i aria-hidden="true"></i></a></div>'+
       '<div class="setbody">'+sheetAccount()+'</div></div></div>';
@@ -1109,6 +1133,13 @@ document.addEventListener('click',function(e){
   if(a==='account'){openSheet('account');return;}
   if(a==='setlinks'){if(window.RALinks)RALinks.set(k);renderSheet();return;}
   if(a==='install'){if(installEvt){var ev=installEvt;installEvt=null;ev.prompt();ev.userChoice.then(function(){renderSheet();},function(){});}return;}
+  if(a==='fbkind'){var t0=document.getElementById('fb-text');if(t0)S.ui.fbDraft=t0.value;S.ui.fbKind=k;renderSheet();return;}
+  if(a==='fbsend'){var ta=document.getElementById('fb-text'),tx=((ta||{}).value||'').trim();if(!tx){toast('Write a few words first');if(ta)ta.focus();return;}
+    var em2=S.session&&S.session.user?S.session.user.email:'';
+    create('feedback',{text:tx,kind:S.ui.fbKind||'idea',status:'new',by:em2,name:(S.me&&S.me.name)||em2,at:new Date().toISOString(),page:route().v,device:(window.RALinks&&RALinks.mobile?'phone':'computer')+' '+window.innerWidth+'px'},'Sent to Rian. Thank you!');
+    S.ui.fbDraft='';renderSheet();return;}
+  if(a==='fbstatus'){var f=(S.feedback||{})[k];if(!f)return;var nx=FB_NEXT[f.status||'new'];write('feedback/'+k,{status:nx,statusAt:new Date().toISOString()},'Marked '+FB_STATUS[nx].toLowerCase());renderSheet();return;}
+  if(a==='fbdone'){S.ui.fbDone=!S.ui.fbDone;renderSheet();return;}
   if(a==='addlink'){S.ui.addLink=k||'';renderSheet();var fi=document.getElementById(k==='drive'?'dr-url':'cl-name');if(fi)fi.focus();return;}
   if(a==='savelink'){var nm=((document.getElementById('cl-name')||{}).value||'').trim(),u=((document.getElementById('cl-url')||{}).value||'').trim();if(!okUrl(u)){toast('Paste the full link, starting with https://');return;}var L=claudeLinks().concat([{id:'c'+Date.now().toString(36),name:nm||'Claude chat',url:u}]);S.settings=Object.assign({},S.settings||{},{claudeLinks:L});S.ui.addLink='';write('config/settings',{claudeLinks:L},'Chat link saved');renderSheet();return;}
   if(a==='dellink'){var L2=claudeLinks().slice();L2.splice(+k,1);S.settings=Object.assign({},S.settings||{},{claudeLinks:L2});write('config/settings',{claudeLinks:L2},'Link removed');renderSheet();return;}
