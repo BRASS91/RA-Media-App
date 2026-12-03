@@ -256,13 +256,10 @@ h3{margin:0;font-family:var(--f-display);font-weight:800;font-size:26px;line-hei
 body.gate .nav,body.gate .fab,body.gate .topbar{display:none}
 .wrap{padding-top:max(14px,env(safe-area-inset-top,0px))}
 .avatar{position:relative;width:40px;height:40px;border-radius:0;background:transparent!important;color:var(--cog-fg);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.avatar svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--cog);stroke:var(--cog);stroke-width:1.6;stroke-linejoin:round;overflow:visible}
-.avatar b{position:relative;font-weight:700;line-height:1}
+.avatar svg{width:32px;height:32px;fill:var(--cog);stroke:none;fill-rule:evenodd}
 .avatar.anna{--cog:var(--bubblegum);--cog-fg:var(--on-bubblegum)}
 .tb-avatar:hover .avatar,.tb-avatar[aria-pressed="true"] .avatar{transform:rotate(45deg)}
-.tb-avatar:hover .avatar b,.tb-avatar[aria-pressed="true"] .avatar b{transform:rotate(-45deg)}
-.avatar b{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-@media (prefers-reduced-motion: reduce){.avatar,.avatar b{transition:none}}
+@media (prefers-reduced-motion: reduce){.avatar{transition:none}}
 .avatar{--cog:var(--news);--cog-fg:#fff}
 /* top bar (same layout as Off The Map) */
 .stage{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column}
@@ -576,7 +573,7 @@ function renderNav(active){
 /* ---------- top bar (same layout as Off The Map) ---------- */
 var TB={eb:''};
 function isAnna(name,email){return /^anna\b/i.test((name||'').trim())||String(email||'').toLowerCase()==='anna.pongratz55@gmail.com';}
-function cogHtml(letter,anna){return '<span class="avatar'+(anna?' anna':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.38 3.43 L8.99 0.69 L15.01 0.69 L15.62 3.43 L15.50 3.38 L17.87 1.88 L22.12 6.13 L20.62 8.50 L20.57 8.38 L23.31 8.99 L23.31 15.01 L20.57 15.62 L20.62 15.50 L22.12 17.87 L17.87 22.12 L15.50 20.62 L15.62 20.57 L15.01 23.31 L8.99 23.31 L8.38 20.57 L8.50 20.62 L6.13 22.12 L1.88 17.87 L3.38 15.50 L3.43 15.62 L0.69 15.01 L0.69 8.99 L3.43 8.38 L3.38 8.50 L1.88 6.13 L6.13 1.88 L8.50 3.38Z"/><circle cx="12" cy="12" r="8.6"/></svg><b>'+esc(letter)+'</b></span>';}
+function cogHtml(letter,anna){return '<span class="avatar'+(anna?' anna':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span>';}
 function initial(){var n=(S.me&&S.me.name)||(S.session&&S.session.user&&S.session.user.email)||'A';return n.trim().charAt(0).toUpperCase();}
 function topbarHtml(r){
   var t='',eb=TB.eb,back=null,base='SailorBloodMo0n';
