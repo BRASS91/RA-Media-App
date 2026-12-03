@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#D9E4D2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141D17" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Off The Map"><link rel="manifest" href="../manifest.webmanifest"><script>try{var otmT=localStorage.getItem("otm-theme");if(otmT==="light"||otmT==="dark"){document.documentElement.setAttribute("data-theme",otmT);var otmM=document.querySelector('meta[name="color-scheme"]');if(otmM)otmM.setAttribute("content",otmT==="dark"?"dark":"only light");}else if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches){var otmN=document.querySelector('meta[name="color-scheme"]');if(otmN)otmN.setAttribute("content","dark");}}catch(e){}</script><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#D9E4D2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141D17" media="(prefers-color-scheme: dark)"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Off The Map"><link rel="manifest" href="../manifest.webmanifest"><script>try{var otmT=localStorage.getItem("otm-theme");if(otmT==="light"||otmT==="dark"){document.documentElement.setAttribute("data-theme",otmT);var otmM=document.querySelector('meta[name="color-scheme"]');if(otmM)otmM.setAttribute("content",otmT==="dark"?"dark":"only light");}else if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches){var otmN=document.querySelector('meta[name="color-scheme"]');if(otmN)otmN.setAttribute("content","dark");}}catch(e){}</script><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><style>:root{--bubblegum:#FF7EB9;--on-bubblegum:#3A1029;--bubblegum-soft:#FFE0EF;--bubblegum-fg:#B0246A;color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Off The Map Production</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -20,7 +20,7 @@
   color-scheme:only light;
 }
 :root[data-theme="light"]{color-scheme:only light}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--bubblegum:#FF8CC4;--on-bubblegum:#3A1029;--bubblegum-soft:#4A1A36;--bubblegum-fg:#FFB3D6;
   --bg:#141D17; --surface:#1F2B23; --surface2:#19231C; --ink:#EDE3C8; --on-ink:#141D17;
   --muted:#B3A68A; --muted2:#CFC3A6; --sand:#2B3A2F; --khaki:#4A5C4D; --sky:#3D5870;
   --deep:#2E4536; --deep-fg:#EDE3C8; --deep-muted:#C9BC98;
@@ -32,7 +32,7 @@
   --c-writing:#C2A04A; --c-making:#6E9C7B; --c-shoot:#C0533F; --c-release:#D08A45; --c-other:#5E5A4E;
   color-scheme:dark;
 }}
-:root[data-theme="dark"]{
+:root[data-theme="dark"]{--bubblegum:#FF8CC4;--on-bubblegum:#3A1029;--bubblegum-soft:#4A1A36;--bubblegum-fg:#FFB3D6;
   --bg:#141D17; --surface:#1F2B23; --surface2:#19231C; --ink:#EDE3C8; --on-ink:#141D17;
   --muted:#B3A68A; --muted2:#CFC3A6; --sand:#2B3A2F; --khaki:#4A5C4D; --sky:#3D5870;
   --deep:#2E4536; --deep-fg:#EDE3C8; --deep-muted:#C9BC98;
@@ -89,12 +89,19 @@ a{color:var(--link)}
 .tb-act{display:flex;align-items:center;gap:0;flex:none}
 .tb-act .iconbtn[aria-pressed="true"]{background:var(--sand);color:var(--accent-fg)}
 .tb-avatar{position:relative;width:44px;height:44px;border:0;background:transparent;padding:0;margin-left:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:50%}
-.tb-avatar .badge{top:0;right:0}
+.tb-avatar .badge{top:0;right:0;z-index:1}
+.avatar{--cog:var(--accent);--cog-fg:var(--on-accent)}
 .tb-logo{width:52px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;text-decoration:none;color:var(--ink)}
 .tb-logo i{display:block;width:41px;height:24px;background:currentColor;-webkit-mask:url(../icons/ra-mark.svg) center/contain no-repeat;mask:url(../icons/ra-mark.svg) center/contain no-repeat}
 .tb-logo:hover{background:rgba(127,127,127,.12)}
-.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;transition:box-shadow .15s}
-.tb-avatar[aria-pressed="true"] .avatar{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.avatar{position:relative;width:40px;height:40px;border-radius:0;background:transparent!important;color:var(--cog-fg);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.avatar svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--cog);stroke:var(--cog);stroke-width:1.6;stroke-linejoin:round;overflow:visible}
+.avatar b{position:relative;font-weight:700;line-height:1}
+.avatar.anna{--cog:var(--bubblegum);--cog-fg:var(--on-bubblegum)}
+.tb-avatar:hover .avatar,.tb-avatar[aria-pressed="true"] .avatar{transform:rotate(45deg)}
+.tb-avatar:hover .avatar b,.tb-avatar[aria-pressed="true"] .avatar b{transform:rotate(-45deg)}
+.avatar b{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion: reduce){.avatar,.avatar b{transition:none}}
 .nav{position:fixed;z-index:15;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px;box-sizing:border-box;background:color-mix(in srgb,var(--surface2) 86%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);border-radius:28px;box-shadow:0 10px 30px -8px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.08)}
 .nav .rail-top{display:none}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;text-decoration:none;color:var(--muted);font-size:11px;line-height:1;border-radius:22px;transition:background .15s,color .15s}
@@ -349,7 +356,13 @@ button.day{border:0;font:inherit;cursor:pointer;background:transparent}
 .tasklink{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:8px 0;color:inherit;text-decoration:none}
 .owner{flex:none;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--muted2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .owner.o-producer{background:var(--info-bg);color:var(--info-fg);border-color:transparent}
-.owner.o-host{background:var(--sand);color:var(--ink);border-color:transparent}
+.owner.o-host{background:var(--bubblegum);color:var(--on-bubblegum);border-color:transparent}
+/* Anna (the host) is bubblegum pink everywhere she's named */
+.chip.who-host{box-shadow:inset 0 0 0 1.5px var(--bubblegum)}
+.chip.who-host[aria-pressed="true"]{background:var(--bubblegum);color:var(--on-bubblegum);box-shadow:none}
+.label.anna{color:var(--bubblegum-fg)}
+.anna-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bubblegum);margin-right:6px;vertical-align:1px}
+.anna-txt{color:var(--bubblegum-fg);font-weight:600}
 .chip.go{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600;text-decoration:none}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal .dow{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:center;padding:2px 0 4px;letter-spacing:.06em;text-transform:uppercase}
@@ -806,13 +819,13 @@ function viewToday(){
   if(trip)focus='<a class="hero" href="#trips" style="text-decoration:none" data-tip="Open this trip: travel gate, b-roll and pack list"><span class="label">On the road</span><span style="font-family:var(--f-display);font-size:24px;font-weight:700">'+esc(trip.name)+'</span><span class="small" style="color:var(--blue-soft)">'+esc((trip.episodes||[]).map(function(id){return S.episodes[id]?shortName(S.episodes[id]):id;}).join(' · '))+'</span></a>';
   else if(role&&focusEp)focus='<a class="card" href="#episode-'+esc(focusEp.id)+'" style="text-decoration:none;color:inherit" data-tip="Open '+esc(shortName(focusEp))+'"><span class="label">'+esc(role.name)+' this week</span><h3 style="font-size:17px">'+esc(focusEp.title)+'</h3><span class="small">'+esc(series(focusEp.series).name)+' · '+esc(tripName(focusEp.trip))+'</span></a>';
   else if(role)focus='<div class="card"><span class="label">'+esc(HALF[role.half].name)+' this week</span><span>No episode is in the '+esc(HALF[role.half].name.toLowerCase())+' half yet. Use this day for the lead-time and ramp-up tasks below.</span></div>';
-  var whoChips='<div class="chips" role="group" aria-label="Show tasks for">'+[{id:'all',name:'Everyone'}].concat(team()).map(function(p){return '<button class="chip" type="button" data-act="who" data-k="'+esc(p.id)+'" aria-pressed="'+(S.ui.who===p.id)+'" data-tip="'+(p.id==='all'?'Show everyone’s tasks':'Show only '+esc(p.name)+'’s tasks and shared ones')+'">'+esc(p.name)+'</button>';}).join('')+'</div>';
+  var whoChips='<div class="chips" role="group" aria-label="Show tasks for">'+[{id:'all',name:'Everyone'}].concat(team()).map(function(p){return '<button class="chip who-'+esc(p.id)+'" type="button" data-act="who" data-k="'+esc(p.id)+'" aria-pressed="'+(S.ui.who===p.id)+'" data-tip="'+(p.id==='all'?'Show everyone’s tasks':'Show only '+esc(p.name)+'’s tasks and shared ones')+'">'+esc(p.name)+'</button>';}).join('')+'</div>';
   var heading=isReal?'Today’s tasks':'Tasks for '+fmt(d,false);
   var weekStrip='<div class="weekscroll" role="group" aria-label="Weeks" data-tip="Scroll sideways for earlier or later weeks. Tap a day to open it.">'+days+'</div>';
   var left=focus+whoChips+
     '<section aria-labelledby="tt" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="tt">'+((role||todays.length)?esc(heading):'Nothing scheduled')+'</h2>'+(todays.length?'<span class="small">'+todays.filter(function(t){return t.done;}).length+' of '+todays.length+' done · '+hrs(mins)+' left of '+hrs(totalM)+'</span>':'')+'</div>'+
     (todays.length?(S.ui.who==='host'?'<div class="group">'+todays.map(function(t){return taskRow(t);}).join('')+'</div>':
-      blocksHtml(d)+(function(){var hs=todays.filter(function(t){return (t.who||'both')==='host';});return hs.length?'<p class="label" style="margin-top:6px">'+esc(whoName('host')||'Host')+' · no set time</p><div class="group">'+hs.map(function(t){return taskRow(t);}).join('')+'</div>':'';})()):(role?'<div class="empty">No tasks for this day. Add one with the + button.</div>':''))+
+      blocksHtml(d)+(function(){var hs=todays.filter(function(t){return (t.who||'both')==='host';});return hs.length?'<p class="label anna" style="margin-top:6px"><span class="anna-dot"></span>'+esc(whoName('host')||'Host')+' · no set time</p><div class="group">'+hs.map(function(t){return taskRow(t);}).join('')+'</div>':'';})()):(role?'<div class="empty">No tasks for this day. Add one with the + button.</div>':''))+
     (carried.length?'<p class="label" style="margin-top:6px">Carried over</p><div class="group">'+carried.map(function(t){return taskRow(t,true);}).join('')+'</div>':'')+'</section>';
   var up=nd?'<section aria-labelledby="un" style="display:flex;flex-direction:column;gap:10px"><h2 id="un">Up next</h2><button class="card" type="button" data-act="setday" data-k="'+nd+'" style="flex-direction:row;align-items:center;gap:14px;text-align:left;cursor:pointer;width:100%;font:inherit;color:inherit" data-tip="Open '+esc(fmt(nd))+' in the day view"><span class="daychip" style="flex-direction:column;background:var(--sky);color:var(--ink);line-height:1.1"><span>'+DOW[pd(nd).getDay()].toUpperCase()+'</span><span style="font-size:16px;font-weight:700">'+pd(nd).getDate()+'</span></span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-weight:600">'+(nextTrip?'Shoot: '+esc(nextTrip.name):esc(nextRole.name))+'</span><span class="small">'+(nextEp?esc(shortName(nextEp)):'No episode in this half yet')+(upcoming.length?' · '+upcoming.length+' tasks':'')+'</span></span>'+svg(CHEV)+'</button></section>':'';
   var backToday=isReal?'':'<button class="btn quiet sm" type="button" data-act="setday" data-k="'+today()+'" data-tip="Jump back to today">Today</button>';
@@ -1042,6 +1055,8 @@ function viewPrompts(){
 
 /* ---------- top bar: the same on every screen ---------- */
 var GEAR_SVG='<svg viewBox="0 0 24 24"><path d="M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+function isAnna(name,email){return /^anna\b/i.test((name||'').trim())||String(email||'').toLowerCase()==='anna.pongratz55@gmail.com';}
+function cogHtml(letter,anna){return '<span class="avatar'+(anna?' anna':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.38 3.43 L8.99 0.69 L15.01 0.69 L15.62 3.43 L15.50 3.38 L17.87 1.88 L22.12 6.13 L20.62 8.50 L20.57 8.38 L23.31 8.99 L23.31 15.01 L20.57 15.62 L20.62 15.50 L22.12 17.87 L17.87 22.12 L15.50 20.62 L15.62 20.57 L15.01 23.31 L8.99 23.31 L8.38 20.57 L8.50 20.62 L6.13 22.12 L1.88 17.87 L3.38 15.50 L3.43 15.62 L0.69 15.01 L0.69 8.99 L3.43 8.38 L3.38 8.50 L1.88 6.13 L6.13 1.88 L8.50 3.38Z"/><circle cx="12" cy="12" r="8.6"/></svg><b>'+esc(letter)+'</b></span>';}
 function meName(){return ((S.me&&S.me.name)||(S.session&&S.session.user&&S.session.user.email)||'Account').trim();}
 function topbarHtml(r,setOpen){
   var t='', eb='', back=null, launch=(S.settings&&S.settings.launch)||'2027-02-19';
@@ -1059,7 +1074,7 @@ function topbarHtml(r,setOpen){
   var onSet=!!setOpen||r.v==='settings';
   return '<div class="tb-in">'+(back?'<a class="iconbtn tb-back" href="'+back[0]+'" aria-label="Back to '+back[1]+'" data-tip="Back to '+back[1]+'">'+svg('M15 5l-7 7 7 7','')+'</a>':'')+
     '<div class="tb-titles"><div class="eyebrow">'+esc(eb)+'</div><h1 class="tb-title">'+esc(t)+'</h1></div>'+
-    '<div class="tb-act">'+'<button class="tb-avatar" type="button" data-act="settings" aria-pressed="'+onSet+'" aria-label="Account and settings" data-tip="'+(onSet?'Close settings':esc(meName())+' · account, notifications, reminders and display')+'"><span class="avatar">'+esc(meName().charAt(0).toUpperCase())+'</span>'+(unread()?'<span class="badge" aria-label="'+unread()+' new prompts">'+unread()+'</span>':'')+'</button></div></div>';
+    '<div class="tb-act">'+'<button class="tb-avatar" type="button" data-act="settings" aria-pressed="'+onSet+'" aria-label="Account and settings" data-tip="'+(onSet?'Close settings':esc(meName())+' · account, notifications, reminders and display')+'">'+cogHtml(meName().charAt(0).toUpperCase(),isAnna(S.me&&S.me.name,S.session&&S.session.user&&S.session.user.email))+(unread()?'<span class="badge" aria-label="'+unread()+' new prompts">'+unread()+'</span>':'')+'</button></div></div>';
 }
 /* ---------- Claude chats ---------- */
 var DEFAULT_LINKS=[{id:'project',name:'Off The Map CA project',url:'',note:'The project page: every chat and file'},{id:'appdev',name:'OTM App Developer',url:'https://claude.ai/code/session_01SeKF9eavJ12HGTuzXuskiY',note:'Changes, fixes and new features for this app'}];
@@ -1219,7 +1234,7 @@ function setPrompts(p){setSettings({prompts:p});}
 S.ui.rem=null;
 function remSched(r){
   var when=r.date?fmt(r.date):((r.days||[]).length===7?'Every day':(r.days||[]).length?(r.days||[]).join(', '):'No days picked');
-  return when+' · '+t12(r.time)+(r.who&&r.who!=='all'?' · '+whoName(r.who):'');
+  return esc(when)+' · '+esc(t12(r.time))+(r.who&&r.who!=='all'?' · '+(r.who==='host'?'<span class="anna-txt">'+esc(whoName(r.who))+'</span>':esc(whoName(r.who))):'');
 }
 function keepRem(){var d=S.ui.rem;if(!d)return;['title','text','time','date'].forEach(function(k){var el=document.getElementById('rem-'+k);if(el)d[k]=el.value;});var w=document.getElementById('rem-who');if(w)d.who=w.value;}
 function remForm(){
@@ -1276,7 +1291,7 @@ function viewSettings(inSheet){
     '<div class="item"><span class="grow"><span style="font-weight:500">Time zone</span><span class="small">Reminder times use this zone.</span></span><select class="set-in" data-set="prompts.tz" aria-label="Time zone">'+tzs.map(function(z){return '<option value="'+z+'"'+(z===tz?' selected':'')+'>'+z.split('/').pop().replace(/_/g,' ')+'</option>';}).join('')+'</select></div>';
   /* custom reminders */
   var rems=vals(S.reminders).sort(function(a,b){return (a.time||'')<(b.time||'')?-1:1;});
-  var rl=rems.map(function(x){return '<div class="item"><span class="grow"><span style="font-weight:500">'+esc(x.title)+'</span><span class="small">'+esc(remSched(x))+(x.text?' · '+esc(x.text):'')+'</span></span><button class="iconbtn" type="button" data-act="remdel" data-id="'+esc(x.id)+'" aria-label="Delete reminder '+esc(x.title)+'"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button><button class="switch" type="button" role="switch" aria-checked="'+(x.on!==false)+'" aria-label="'+esc(x.title)+'" data-act="remtoggle" data-id="'+esc(x.id)+'"><span class="trk"><span class="kn"></span></span></button></div>';}).join('');
+  var rl=rems.map(function(x){return '<div class="item"><span class="grow"><span style="font-weight:500">'+esc(x.title)+'</span><span class="small">'+remSched(x)+(x.text?' · '+esc(x.text):'')+'</span></span><button class="iconbtn" type="button" data-act="remdel" data-id="'+esc(x.id)+'" aria-label="Delete reminder '+esc(x.title)+'"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button><button class="switch" type="button" role="switch" aria-checked="'+(x.on!==false)+'" aria-label="'+esc(x.title)+'" data-act="remtoggle" data-id="'+esc(x.id)+'"><span class="trk"><span class="kn"></span></span></button></div>';}).join('');
   var custom=(S.ui.rem?'':'')+(rl||'<div class="item"><span class="small">No custom reminders yet.</span></div>')+(S.ui.rem?'':'<button class="item" type="button" data-act="remnew" style="color:var(--accent-fg);font-weight:600"><svg class="chev" viewBox="0 0 24 24" style="stroke:currentColor"><path d="M12 5v14M5 12h14"/></svg>Add a reminder</button>');
   /* display (this phone) */
   var startOpts=[['today','Today'],['runway','Runway'],['episodes','Episodes'],['ideas','Ideas'],['trips','Trips']];
@@ -1680,7 +1695,7 @@ window.addEventListener('hashchange',function(ev){var was=parseRoute('#'+((ev&&e
   S.ui.epTab='overview';hideTip();render();var m=document.getElementById('main');if(m)m.scrollTop=0;});
 var lastWide=null;window.addEventListener('resize',function(){var w=wide();if(w!==lastWide){lastWide=w;render();}});
 lastWide=wide();
-var APP_VERSION='RA-1.26 · OTM 1.36';
+var APP_VERSION='RA-1.27 · OTM 1.37';
 S.ui.who=getWho();
 applyTheme();
 startScreen();

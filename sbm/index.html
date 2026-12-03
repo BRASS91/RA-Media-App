@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{
+:root{--bubblegum:#FF7EB9;--on-bubblegum:#3A1029;--bubblegum-soft:#FFE0EF;--bubblegum-fg:#B0246A;
   --bg:#FFF5FA;--surface:#FFFFFF;--surface2:#FFE8F3;--ink:#3A1029;--on-ink:#FFFFFF;--muted:#74506A;--sand:#FFE3F0;
   --deep:#FF8CC6;--card-fg:#3A1029;--card-muted:#5C1D45;--card-track:rgba(58,16,41,0.16);--card-line:rgba(58,16,41,0.4);--card-cur:#FFFFFF;
   --seg-essay:#3A1029;--seg-news:#1E6E52;--seg-short:#2E7A1C;
@@ -27,7 +27,7 @@
   --f-display:'Bricolage Grotesque',system-ui,sans-serif;--f-body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--f-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
   color-scheme:light;
 }
-:root[data-theme="dark"]{
+:root[data-theme="dark"]{--bubblegum:#FF8CC4;--on-bubblegum:#3A1029;--bubblegum-soft:#4A1A36;--bubblegum-fg:#FFB3D6;
   --bg:#1C0A15;--surface:#2A1222;--surface2:#220E1B;--ink:#FFEAF4;--on-ink:#1C0A15;--muted:#CDA7BD;--sand:#3A1830;
   --deep:#5A1A43;--card-fg:#FFF0F7;--card-muted:#F5C6DE;--card-track:rgba(255,240,247,0.2);--card-line:rgba(255,240,247,0.42);--card-cur:rgba(255,240,247,0.85);
   --seg-essay:#FF9CCB;--seg-news:#4FCF9E;--seg-short:#8CE46C;
@@ -255,7 +255,15 @@ h3{margin:0;font-family:var(--f-display);font-weight:800;font-size:26px;line-hei
 .sihead .logo{width:48px;height:48px}
 body.gate .nav,body.gate .fab,body.gate .topbar{display:none}
 .wrap{padding-top:max(14px,env(safe-area-inset-top,0px))}
-.avatar{width:34px;height:34px;border-radius:50%;background:var(--news);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center}
+.avatar{position:relative;width:40px;height:40px;border-radius:0;background:transparent!important;color:var(--cog-fg);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.avatar svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--cog);stroke:var(--cog);stroke-width:1.6;stroke-linejoin:round;overflow:visible}
+.avatar b{position:relative;font-weight:700;line-height:1}
+.avatar.anna{--cog:var(--bubblegum);--cog-fg:var(--on-bubblegum)}
+.tb-avatar:hover .avatar,.tb-avatar[aria-pressed="true"] .avatar{transform:rotate(45deg)}
+.tb-avatar:hover .avatar b,.tb-avatar[aria-pressed="true"] .avatar b{transform:rotate(-45deg)}
+.avatar b{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion: reduce){.avatar,.avatar b{transition:none}}
+.avatar{--cog:var(--news);--cog-fg:#fff}
 /* top bar (same layout as Off The Map) */
 .stage{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column}
 .topbar{flex:none;background:var(--bg);position:relative;z-index:6;transition:box-shadow .2s}
@@ -567,6 +575,8 @@ function renderNav(active){
 }
 /* ---------- top bar (same layout as Off The Map) ---------- */
 var TB={eb:''};
+function isAnna(name,email){return /^anna\b/i.test((name||'').trim())||String(email||'').toLowerCase()==='anna.pongratz55@gmail.com';}
+function cogHtml(letter,anna){return '<span class="avatar'+(anna?' anna':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.38 3.43 L8.99 0.69 L15.01 0.69 L15.62 3.43 L15.50 3.38 L17.87 1.88 L22.12 6.13 L20.62 8.50 L20.57 8.38 L23.31 8.99 L23.31 15.01 L20.57 15.62 L20.62 15.50 L22.12 17.87 L17.87 22.12 L15.50 20.62 L15.62 20.57 L15.01 23.31 L8.99 23.31 L8.38 20.57 L8.50 20.62 L6.13 22.12 L1.88 17.87 L3.38 15.50 L3.43 15.62 L0.69 15.01 L0.69 8.99 L3.43 8.38 L3.38 8.50 L1.88 6.13 L6.13 1.88 L8.50 3.38Z"/><circle cx="12" cy="12" r="8.6"/></svg><b>'+esc(letter)+'</b></span>';}
 function initial(){var n=(S.me&&S.me.name)||(S.session&&S.session.user&&S.session.user.email)||'A';return n.trim().charAt(0).toUpperCase();}
 function topbarHtml(r){
   var t='',eb=TB.eb,back=null,base='SailorBloodMo0n';
@@ -580,7 +590,7 @@ function topbarHtml(r){
   return '<div class="tb-in">'+(back?'<a class="iconbtn tb-back" href="'+back[0]+'" aria-label="Back to '+back[1]+'">'+svg(BACK)+'</a>':'')+
     '<div class="tb-titles"><div class="eyebrow">'+esc(eb)+'</div><h1 class="tb-title">'+esc(t)+'</h1></div>'+
     '<div class="tb-act">'+
-    '<button class="tb-avatar" type="button" data-act="account" aria-label="Account and settings" title="'+esc(em?em+' · account and settings':'Account and settings')+'"><span class="avatar">'+esc(initial())+'</span></button></div></div>';
+    '<button class="tb-avatar" type="button" data-act="account" aria-label="Account and settings" title="'+esc(em?em+' · account and settings':'Account and settings')+'">'+cogHtml(initial(),isAnna(S.me&&S.me.name,em))+'</button></div></div>';
 }
 function banner(){var ro=S.readOnly?'<div class="notice"><span class="dot"></span>View only. You can look around, but changes won’t save.</div>':'';return ro+banner0();}
 var RETRY='<button class="linkbtn" type="button" data-sact="retry" style="min-height:0;padding:0;color:inherit;text-decoration:underline">';
